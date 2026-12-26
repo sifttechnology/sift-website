@@ -11,8 +11,8 @@ import './lynx.css';
 import './divein.css';
 
 const TASKS = {
-  argus: [['cerca', 'Invia una ricerca'], ['scheda', 'Apri la scheda di un’azienda'], ['giudica', 'Conferma o scarta, poi riordina'], ['report', 'Prepara il report']],
-  lynx: [['lista', 'Apri una lista'], ['dossier', 'Apri un dossier'], ['fonte', 'Tocca il numero di una fonte'], ['domanda', 'Fai una domanda'], ['report', 'Genera il report']],
+  argus: [['cerca', 'Invia una ricerca'], ['scheda', 'Apri la scheda di un’azienda'], ['giudica', 'Scegli le preferite, scarta le altre'], ['report', 'Prepara il report']],
+  lynx: [['lista', 'Apri una lista'], ['confronto', 'Chiedi alla lista'], ['dossier', 'Apri un dossier'], ['fonte', 'Apri una fonte'], ['domanda', 'Fai una domanda'], ['report', 'Genera il report']],
 };
 const parse = () => { const h = location.hash.slice(1); const [app, ...r] = h.split('-'); return { app: app === 'lynx' ? 'lynx' : 'argus', start: r.join('-') || null }; };
 

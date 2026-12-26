@@ -12,7 +12,7 @@ const passi = [
   ['Tu scrivi', 'Basta una frase. Niente filtri da imparare e niente codici di settore.'],
   ['Argus capisce', 'Trasforma la frase in criteri e segna quali ha dedotto da solo. Se ha capito male, li correggi.'],
   ['Legge il mercato', 'Passa in rassegna registri, siti e notizie. Chi non c’entra resta fuori.'],
-  ['Ordina e spiega', 'Ogni azienda ha un punteggio di affinità e una riga che dice perché è in lista.'],
+  ['Ordina e spiega', 'Ogni azienda ha un punteggio di affinità e la frase che prova ogni criterio, con la fonte.'],
 ];
 const scelti = [23, 58, 91, 117, 146, 188, 203];
 const dubbi = list.filter((c) => c.check.length).slice(0, 3);
@@ -29,7 +29,7 @@ const usi = { clienti: 'Descrivi il tuo cliente migliore. Argus cerca chi gli so
       <form class="comp" data-comp action="/dive-in/#argus">
         <label class="sr" for="cerca">Descrivi l’azienda che cerchi</label>
         <textarea id="cerca" rows="3" placeholder="Per esempio: produttori di imballaggi compostabili nel Nord Italia"></textarea>
-        <div class="comp-r"><span>Si apre la demo, con aziende inventate</span><button class="btn">Cerca</button></div>
+        <div class="comp-r"><span>Si apre la demo: ricerche già pronte, aziende inventate</span><button class="btn">Cerca</button></div>
       </form>
       <div class="sug"><span>Oppure prova con</span>{ORDER.map((k) => <button type="button" data-q={SCENARIOS[k].query}>{SCENARIOS[k].label.toLowerCase()}</button>)}</div>
     </div>
@@ -59,8 +59,8 @@ const usi = { clienti: 'Descrivi il tuo cliente migliore. Argus cerca chi gli so
 
   <section class="tone lab" data-scene="lab" data-tone="abete">
     <div class="wrap">
-      <h2>Impara da quello che scegli</h2>
-      <p class="lead">Conferma chi ti interessa, scarta chi no. Argus capisce che cosa conta per te e riordina la lista. Prova qui, con aziende inventate.</p>
+      <h2>Decidi tu che cosa conta</h2>
+      <p class="lead">Sposta i pesi e la lista si riordina. Le preferite vanno in testa, le scartate in fondo. Prova qui, con aziende inventate.</p>
       <ScoreLab client:idle />
     </div>
   </section>
@@ -68,8 +68,8 @@ const usi = { clienti: 'Descrivi il tuo cliente migliore. Argus cerca chi gli so
   <section class="tone tone-chiaro dubbi" data-scene="carta" data-tone="chiaro">
     <div class="wrap">
       <h2>Se non è sicuro, te lo scrive</h2>
-      <p class="lead">Un dato incerto non viene arrotondato né nascosto. Resta in lista con scritto “da verificare”, e sai che cosa controllare prima di chiamare.</p>
-      <ul>{dubbi.map((c) => <li data-progress="enter"><strong>{c.name}</strong><p>{c.why}</p><p class="ver"><span>Da verificare</span>{c.check[0]}</p></li>)}</ul>
+      <p class="lead">Un dato incerto non viene arrotondato né nascosto. Resta in lista con scritto “da confermare”, e sai che cosa controllare prima di chiamare.</p>
+      <ul>{dubbi.map((c) => <li data-progress="enter"><strong>{c.name}</strong><p>{c.why}</p><p class="ver"><span>Da confermare</span>{c.check[0]}</p></li>)}</ul>
     </div>
   </section>
 
@@ -84,7 +84,7 @@ const usi = { clienti: 'Descrivi il tuo cliente migliore. Argus cerca chi gli so
     <div class="wrap out-in">
       <div class="out-t">
         <h2>Una lista che puoi usare subito</h2>
-        <p class="lead">Quando la lista è pronta, Argus scrive il report: chi contattare prima, con quale argomento, che cosa controllare. E ogni scheda si copia nel tuo CRM.</p>
+        <p class="lead">Quando la lista è pronta, Argus scrive il report: le aziende a confronto, le prove trovate, come proporsi. Lo scarichi in PDF, e ogni scheda si copia nel tuo CRM.</p>
         <div class="actions"><a class="btn" href="/dive-in/#argus-fornitori">Prova Argus</a><a class="btn btn-line" href="/contatti/">Parla con noi</a></div>
       </div>
       <figure class="fogli" data-progress="enter">
@@ -126,7 +126,7 @@ const usi = { clienti: 'Descrivi il tuo cliente migliore. Argus cerca chi gli so
   .sug { display: flex; flex-wrap: wrap; gap: .2rem 1.35rem; margin-top: 1rem; align-items: center; color: var(--soft); } .sug button { background: none; border: 0; padding: .55rem 0; font-weight: 600; color: var(--ink); text-decoration: underline; text-decoration-color: #6cb59d; text-underline-offset: .3em; } .sug button:hover { text-decoration-color: currentColor; }
 
   .story { height: 440vh; } .stage { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; align-items: center; } .st-in { width: 100%; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2rem 6vw; align-items: center; padding-top: 5rem; } .st-in > * { min-width: 0; }
-  .story h2 { font-size: clamp(2.2rem, 4.4vw, 4.4rem); } .passi { list-style: none; padding: 0; margin-top: clamp(1.5rem, 5vh, 3.25rem); } .passi li { padding: .55rem 0; display: grid; grid-template-rows: auto 0fr; transition: grid-template-rows .6s var(--out); } .passi button { border: 0; background: none; padding: 0; text-align: left; font-size: var(--t-2); font-weight: 560; font-stretch: 108%; letter-spacing: -.028em; line-height: 1.15; color: #7da396; transition: color .35s; } .passi button:hover { color: #3f6457; }
+  .story h2 { font-size: clamp(2.2rem, 4.4vw, 4.4rem); } .passi { list-style: none; padding: 0; margin-top: clamp(1.5rem, 5vh, 3.25rem); } .passi li { padding: .55rem 0; display: grid; grid-template-rows: auto 0fr; transition: grid-template-rows .6s var(--out); } .passi button { border: 0; background: none; padding: 0; text-align: left; font-size: var(--t-2); font-weight: 560; font-stretch: 108%; letter-spacing: -.028em; line-height: 1.15; color: #4f7266; transition: color .35s; } .passi button:hover { color: #3f6457; }
   .passi p { display: grid; max-width: 27em; font-size: var(--t-3); line-height: 1.4; color: var(--soft); min-height: 0; opacity: 0; overflow: hidden; transition: opacity .4s; }
   .story[data-step='0'] .passi [data-i='0'] button, .story[data-step='1'] .passi [data-i='1'] button, .story[data-step='2'] .passi [data-i='2'] button, .story[data-step='3'] .passi [data-i='3'] button { color: var(--ink); }
   .story[data-step='0'] .passi [data-i='0'] p, .story[data-step='1'] .passi [data-i='1'] p, .story[data-step='2'] .passi [data-i='2'] p, .story[data-step='3'] .passi [data-i='3'] p { opacity: 1; }

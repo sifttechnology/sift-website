@@ -3,10 +3,17 @@ const initials = (n) => n.split(' ').filter((w) => w.length > 2).slice(0, 2).map
 const it = (v) => String(v).replace('.', ',');
 const rev = (from, ...v) => v.map((x, i) => ({ y: from + i, v: x }));
 
+export const MESI = 'dic gen feb mar apr mag giu lug ago set ott nov'.split(' ');
+const RITMO = [0.9, 1.1, 0.8, 1.25, 0.75, 1.3, 1.1, 1, 0.6, 1, 1.35, 1.5];
+
 function mk(o) {
   const r = o.revenue, s = o.staff, a = r.at(-1), b = r.at(-2), sa = s.at(-1), sb = s.at(-2);
   const d = (x, y) => { const k = ((x - y) / y) * 100; return `${k >= 0 ? '+' : '−'}${it(Math.abs(k).toFixed(1))}%`; };
+  // La dogana prende il numero dopo l'ultimo segnale, così i rimandi già scritti restano validi
+  const dn = o.signals.length + 4, base = Math.max(3, a.v * o.exp.share * 0.0092);
   return {
+    dn, spedizioni: MESI.map((m, i) => ({ m, v: Math.max(1, Math.round(base * RITMO[(i + o.year) % 12])) })),
+    cambi: [...o.signals.slice(0, 2).map((x, i) => ({ d: x.d, t: x.t, n: i + 4 })), { d: '30 set 2026', k: 'Ricavi', da: `${it(b.v)} M€`, a: `${it(a.v)} M€`, n: 1 }, { d: '30 set 2026', k: 'Dipendenti', da: String(sb.v), a: String(sa.v), n: 1 }],
     initials: initials(o.name), id: o.id, ...o,
     kpi: [
       { l: 'Fatturato', v: `${it(a.v)} M€`, n: 1, note: `${a.y}, ${d(a.v, b.v)} sul ${b.y}` },
@@ -19,6 +26,7 @@ function mk(o) {
       { n: 2, t: o.site, d: 'Pagine “Azienda” e “Prodotti”', when: '12 dic 2026' },
       { n: 3, t: 'Presentazione aziendale', d: 'Documento pubblico, sezione mercati', when: '15 giu 2026' },
       ...o.signals.map((x, i) => ({ n: i + 4, t: x.src, d: x.t, when: x.d })),
+      { n: dn, t: 'Banca dati doganale', d: 'Spedizioni in export, dic 2025 - nov 2026', when: '10 dic 2026' },
     ],
     signals: o.signals.map((x, i) => ({ ...x, n: i + 4 })),
   };
@@ -49,13 +57,13 @@ const list = [
     brief: 'È il nome più noto in Europa per gli impianti di grande capacità. Dal 2024 cresce più nell’assistenza che nella vendita di macchine.',
     who: ['Impianti da 200 a 600 chili per ciclo per grandi torrefazioni.', 'Tre stabilimenti, di cui uno dedicato ai ricambi.'], lead: ['Controllata da una fondazione familiare dal 2011.'],
     registry: [['Forma giuridica', 'GmbH'], ['Sede legale', 'Stoccarda'], ['Unità locali', '3'], ['Stato', 'Attiva'], ['Attività', 'Impianti per alimentari']],
-    sell: { good: ['Budget di manutenzione alto', 'Apre a fornitori esteri per la prima volta'], care: ['Gare formali e tempi lunghi'], when: 'Dopo marzo, quando chiude il bando per i nuovi fornitori.' },
+    sell: { good: ['Budget di manutenzione alto', 'Apre a fornitori esteri per la prima volta'], care: ['Tempi lunghi: decide la sede centrale'], when: 'Dopo marzo, quando chiude la scelta dei nuovi fornitori.' },
     revenue: rev(2021, 58, 61, 63.5, 66.2, 67.9), staff: rev(2022, 282, 288, 295, 301), figures: 'Crescita stabile fra il 2% e il 5% l’anno. L’assistenza vale ormai un terzo dei ricavi.',
     exp: { share: 64, rows: [['Stati Uniti', 19], ['Italia', 12], ['Brasile', 11], ['Altri paesi', 22]] },
     products: [['Impianti di grande capacità', 'Da 200 a 600 kg per ciclo'], ['Assistenza', 'Contratti pluriennali']], where: [['Punto forte', 'Grandi torrefazioni'], ['Punto debole', 'Consegne oltre i dodici mesi']],
     relations: [['Concorrente', 'Officine Tramonte, Schio'], ['Cliente', 'Tre gruppi europei del caffè']],
-    signals: [{ d: '2 dic 2026', t: 'Aperto il bando per nuovi fornitori', src: 'Sito aziendale' }, { d: '17 set 2026', t: 'Nuovo centro ricambi a Trieste', src: 'Stampa di settore' }],
-    deep: [{ q: 'Che cosa cercano i nuovi fornitori?', a: 'Il bando cita automazione e carpenteria [4]. I requisiti completi si scaricano dopo la registrazione.' }], missing: ['Utile 2025: bilancio completo non ancora pubblicato.'] }),
+    signals: [{ d: '2 dic 2026', t: 'Aperta la selezione di nuovi fornitori', src: 'Sito aziendale' }, { d: '17 set 2026', t: 'Nuovo centro ricambi a Trieste', src: 'Stampa di settore' }],
+    deep: [{ q: 'Che cosa cercano i nuovi fornitori?', a: 'La pagina cita automazione e carpenteria [4]. I requisiti completi si scaricano dopo la registrazione.' }], missing: ['Utile 2025: bilancio completo non ancora pubblicato.'] }),
   mk({ id: 'caffe-sorgente', name: 'Torrefazione Sorgente', legal: 'Sorgente S.p.A.', city: 'Trieste', prov: 'Trieste', land: 'Italia', sector: 'caffè tostato', site: 'sorgente.example', year: 1948, vat: '00000000103',
     brief: 'Torrefazione con marchio proprio, forte nei bar del Nord Est. Sta spostando le vendite verso le capsule.',
     who: ['Vende a circa 2.600 bar e a tre catene di supermercati.', 'Tosta nel porto di Trieste, vicino ai magazzini del caffè verde.'], lead: ['Terza generazione alla guida dal 2019.'],
@@ -69,17 +77,17 @@ const list = [
   mk({ id: 'lyon-torref', name: 'Atelier Torréfact', legal: 'Atelier Torréfact SAS', city: 'Lione', prov: 'Rodano', land: 'Francia', sector: 'tostatrici da laboratorio', site: 'torrefact.example', year: 2012, vat: 'FR 000000104',
     brief: 'Costruisce piccole tostatrici elettriche per laboratori e scuole. Cresce in fretta, partendo da numeri piccoli.',
     who: ['Macchine da 1 a 10 chili, tutte elettriche.'], lead: ['Due fondatori, ancora alla guida.'], registry: [['Forma giuridica', 'SAS'], ['Sede legale', 'Lione'], ['Stato', 'Attiva'], ['Attività', 'Macchine per alimentari']],
-    sell: { good: ['Raccolta di capitale chiusa in ottobre'], care: ['Poca struttura per grandi forniture'], when: 'Subito: stanno scegliendo i fornitori per il 2027.' },
+    sell: { good: ['Ordini dall’estero in forte crescita'], care: ['Poca struttura per grandi forniture'], when: 'Subito: stanno scegliendo i fornitori per il 2027.' },
     revenue: rev(2021, 1.1, 1.9, 2.8, 3.7, 5.2), staff: rev(2022, 12, 17, 22, 29), figures: 'Ricavi quasi quintuplicati in quattro anni.', exp: { share: 41, rows: [['Belgio', 14], ['Svizzera', 13], ['Italia', 8], ['Altri paesi', 6]] },
-    products: [['Tostatrici elettriche', 'Da 1 a 10 kg']], where: [['Punto forte', 'Scuole e laboratori']], relations: [['Investitore', 'Fondo regionale']],
-    signals: [{ d: '19 ott 2026', t: 'Raccolti 2,5 milioni di capitale', src: 'Stampa di settore' }], deep: [{ q: 'Come useranno il capitale?', a: 'Dichiarano una macchina da 20 chili e una rete di assistenza [4]. Non ci sono date pubbliche.' }], missing: ['Bilancio 2025 in forma abbreviata: margini non visibili.'] }),
+    products: [['Tostatrici elettriche', 'Da 1 a 10 kg']], where: [['Punto forte', 'Scuole e laboratori']], relations: [['Fornitore', 'Laboratorio di resistenze, Grenoble']],
+    signals: [{ d: '19 ott 2026', t: 'Aperta una rete di assistenza in Svizzera e Belgio', src: 'Stampa di settore' }], deep: [{ q: 'Che cosa stanno preparando?', a: 'Dichiarano una macchina da 20 chili e una rete di assistenza [4]. Non ci sono date pubbliche.' }], missing: ['Bilancio 2025 in forma abbreviata: margini non visibili.'] }),
   mk({ id: 'quadri-bassi', name: 'Bassi Quadri', legal: 'Bassi Quadri S.r.l.', city: 'Brescia', prov: 'Brescia', land: 'Italia', sector: 'quadri elettrici', site: 'bassiquadri.example', year: 1991, vat: '00000000105',
     brief: 'Quadri elettrici e software di controllo per costruttori di macchine. Il primo cliente vale quasi un quarto dei ricavi.', who: ['Progetta e cabla quadri su disegno del cliente.'], lead: ['Un solo socio di maggioranza.'], registry: [['Forma giuridica', 'S.r.l.'], ['Sede legale', 'Brescia'], ['Stato', 'Attiva'], ['Attività', 'Apparecchi elettrici']],
     sell: { good: ['Cerca nuovi settori'], care: ['Dipende da pochi clienti'], when: 'Prima dell’estate.' }, revenue: rev(2021, 6.2, 6.9, 7.1, 7, 7.4), staff: rev(2022, 39, 40, 41, 41), figures: 'Ricavi stabili, margine in lieve calo.', exp: { share: 12, rows: [['Germania', 8], ['Altri paesi', 4]] },
     products: [['Quadri su misura', 'Fino a 630 A']], where: [['Punto forte', 'Macchine alimentari']], relations: [['Cliente', 'Officine Tramonte, Schio']], signals: [{ d: '11 set 2026', t: 'Rinnovata la certificazione di qualità', src: 'Ente certificatore' }], deep: [{ q: 'Quanto pesa il primo cliente?', a: 'La nota integrativa indica il 23% dei ricavi [1], senza farne il nome.' }], missing: ['Elenco clienti non pubblico.'] }),
   mk({ id: 'alpenkaffee', name: 'Alpenkaffee', legal: 'Alpenkaffee AG', city: 'Zurigo', prov: 'Zurigo', land: 'Svizzera', sector: 'caffè tostato', site: 'alpenkaffee.example', year: 1983, vat: 'CHE 000.000.106',
     brief: 'Torrefazione svizzera che rifornisce uffici e hotel. Ha annunciato il passaggio a tostatrici elettriche entro il 2028.', who: ['Vende soprattutto con abbonamenti alle aziende.'], lead: ['Direzione esterna alla famiglia dal 2021.'], registry: [['Forma giuridica', 'AG'], ['Sede legale', 'Zurigo'], ['Stato', 'Attiva'], ['Attività', 'Lavorazione del caffè']],
-    sell: { good: ['Piano di elettrificazione pubblico'], care: ['Fornitori scelti ogni tre anni'], when: 'Nel 2027: la gara è attesa in autunno.' }, revenue: rev(2021, 19, 20.6, 22, 23.1, 23.9), staff: rev(2022, 66, 68, 71, 72), figures: 'Crescita regolare, sostenuta dagli abbonamenti.', exp: { share: 8, rows: [['Austria', 5], ['Germania', 3]] },
+    sell: { good: ['Piano di elettrificazione pubblico'], care: ['Fornitori scelti ogni tre anni'], when: 'Nell’estate 2027, prima che rinnovino i contratti.' }, revenue: rev(2021, 19, 20.6, 22, 23.1, 23.9), staff: rev(2022, 66, 68, 71, 72), figures: 'Crescita regolare, sostenuta dagli abbonamenti.', exp: { share: 8, rows: [['Austria', 5], ['Germania', 3]] },
     products: [['Abbonamenti per uffici', 'Macchina e caffè inclusi']], where: [['Punto forte', 'Uffici e hotel']], relations: [['Fornitore', 'Rosterwerk, Stoccarda']], signals: [{ d: '6 nov 2026', t: 'Piano per tostatrici elettriche entro il 2028', src: 'Rapporto annuale' }], deep: [{ q: 'Quante macchine cambieranno?', a: 'Il rapporto parla di quattro tostatrici [4]. Modelli e fornitori non sono indicati.' }], missing: ['Importo previsto per il piano.'] }),
   mk({ id: 'donau-roest', name: 'Donau Rösterei', legal: 'Donau Rösterei GmbH', city: 'Vienna', prov: 'Vienna', land: 'Austria', sector: 'caffè tostato', site: 'donauroest.example', year: 2004, vat: 'ATU 00000107',
     brief: 'Torrefazione viennese di media dimensione, con dodici caffetterie proprie.', who: ['Vende metà del caffè nelle proprie caffetterie.'], lead: ['Fondatrice ancora alla guida.'], registry: [['Forma giuridica', 'GmbH'], ['Sede legale', 'Vienna'], ['Stato', 'Attiva'], ['Attività', 'Lavorazione del caffè']],
@@ -103,7 +111,15 @@ export const LISTS = [
   { id: 'caffe', name: 'Filiera del caffè', color: '#e9a9a2', dot: '#c96a60', ids: ['tramonte', 'rosterwerk', 'caffe-sorgente', 'lyon-torref', 'alpenkaffee', 'donau-roest'], when: '2 g fa' },
   { id: 'fornitori', name: 'Fornitori da rivedere', color: '#a9cdb9', dot: '#3f8a6a', ids: ['quadri-bassi', 'fonderia-leogra'], when: '6 g fa' },
 ];
+// Le nove sezioni del dossier, come nell'app
 export const CHAPTERS = [
-  ['breve', 'In breve', 'Chi è e che cosa fa'], ['camerali', 'Dati camerali', 'Come è registrata'], ['vende', 'Per chi vende', 'Punti a favore, attenzioni e momento giusto'], ['numeri', 'Numeri', 'Bilanci e persone'],
-  ['estero', 'Commercio estero', 'Dove finiscono le vendite'], ['cosa', 'Cosa vende', 'Prodotti e servizi'], ['forte', 'Dove è forte', 'Posizione rispetto agli altri'], ['relazioni', 'Relazioni', 'Con chi lavora'], ['segnali', 'Segnali', 'Fatti recenti, con la data'], ['deep', 'Approfondimenti', 'Domande e risposte sul dossier'],
+  ['sintesi', 'Sintesi', 'Chi è, dove si trova, come è registrata'],
+  ['prodotti', 'Prodotti e servizi', 'Che cosa vende'],
+  ['mercati', 'Attività e mercati', 'Dove è forte e come proporsi'],
+  ['relazioni', 'Relazioni', 'Con chi lavora'],
+  ['segnali', 'Segnali', 'Fatti recenti, con la data'],
+  ['dogana', 'Dogana', 'Le spedizioni all’estero, mese per mese'],
+  ['bilanci', 'Bilanci', 'Ricavi e persone, anno per anno'],
+  ['cambiato', 'Cosa è cambiato', 'Le novità dall’ultima lettura'],
+  ['fonti', 'Fonti', 'Da aggiornare, escludere o aggiungere'],
 ];

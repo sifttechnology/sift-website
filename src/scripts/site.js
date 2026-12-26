@@ -43,13 +43,16 @@ function boot() {
   const toggle = (open) => { root.classList.toggle('menu-open', open); btn?.setAttribute('aria-expanded', String(open)); if (btn) btn.textContent = open ? 'Chiudi' : 'Menu'; open ? scorri()?.stop() : scorri()?.start(); };
   toggle(false);
   btn?.addEventListener('click', () => toggle(!root.classList.contains('menu-open')));
-  document.querySelector('.nav')?.addEventListener('keydown', (e) => { if (e.key === 'Escape') { toggle(false); btn.focus(); } });
 
   const dlg = document.querySelector('dialog.cookie');
   consenso(dlg);
   dlg?.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
 }
 
+// Il menu del telefono si chiude con Esc, ovunque sia il fuoco, e quando lo schermo girato mostra la barra intera
+const chiudi = () => { const b = document.querySelector('.menu-btn'); if (b && root.classList.contains('menu-open')) { b.click(); return b; } };
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') chiudi()?.focus(); });
+addEventListener('resize', () => { const b = document.querySelector('.menu-btn'); if (b && getComputedStyle(b).display === 'none') chiudi(); });
 document.addEventListener('astro:page-load', boot);
 document.addEventListener('astro:before-swap', () => ambient?.beforeSwap());
 document.addEventListener('astro:after-swap', () => { scorri()?.resize(); scorri()?.scrollTo(scrollY, { immediate: true, force: true }); ambient?.afterSwap(); });

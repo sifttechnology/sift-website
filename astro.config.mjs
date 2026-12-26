@@ -53,6 +53,8 @@ export default defineConfig({
   outDir: INGLESE ? './dist-en' : ANTEPRIMA ? './dist-pages' : './dist',
   cacheDir: INGLESE ? './node_modules/.astro-en' : './node_modules/.astro',
   trailingSlash: 'always',
+  // jsPDF porta con sé pezzi che servono solo a fotografare pagine: qui si scrive testo, restano fuori
+  vite: { resolve: { alias: Object.fromEntries(["html2canvas", "canvg", "dompurify"].map((k) => [k, new URL("scripts/vuoto.mjs", import.meta.url).pathname])) } },
   integrations: [preact(), sitemap({ filter: (p) => !/privacy|cookie|404/.test(p) }), sottocartella, dominio],
   build: { inlineStylesheets: 'auto' },
   prefetch: { prefetchAll: true, defaultStrategy: 'viewport' },

@@ -2,10 +2,17 @@
 const initials = (n) => n.split(' ').filter((w) => w.length > 2).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 const rev = (from, ...v) => v.map((x, i) => ({ y: from + i, v: x }));
 
+export const MESI = 'Dec Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov'.split(' ');
+const RITMO = [0.9, 1.1, 0.8, 1.25, 0.75, 1.3, 1.1, 1, 0.6, 1, 1.35, 1.5];
+
 function mk(o) {
   const r = o.revenue, s = o.staff, a = r.at(-1), b = r.at(-2), sa = s.at(-1), sb = s.at(-2);
   const d = (x, y) => { const k = ((x - y) / y) * 100; return `${k >= 0 ? '+' : '−'}${Math.abs(k).toFixed(1)}%`; };
+  // La dogana prende il numero dopo l'ultimo segnale, così i rimandi già scritti restano validi
+  const dn = o.signals.length + 4, base = Math.max(3, a.v * o.exp.share * 0.0092);
   return {
+    dn, spedizioni: MESI.map((m, i) => ({ m, v: Math.max(1, Math.round(base * RITMO[(i + o.year) % 12])) })),
+    cambi: [...o.signals.slice(0, 2).map((x, i) => ({ d: x.d, t: x.t, n: i + 4 })), { d: '30 Sep 2026', k: 'Revenue', da: `€${b.v}M`, a: `€${a.v}M`, n: 1 }, { d: '30 Sep 2026', k: 'Employees', da: String(sb.v), a: String(sa.v), n: 1 }],
     initials: initials(o.name), id: o.id, ...o,
     kpi: [
       { l: 'Revenue', v: `€${a.v}M`, n: 1, note: `${a.y}, ${d(a.v, b.v)} on ${b.y}` },
@@ -18,6 +25,7 @@ function mk(o) {
       { n: 2, t: o.site, d: '“Company” and “Products” pages', when: '12 Dec 2026' },
       { n: 3, t: 'Company presentation', d: 'Public document, markets section', when: '15 Jun 2026' },
       ...o.signals.map((x, i) => ({ n: i + 4, t: x.src, d: x.t, when: x.d })),
+      { n: dn, t: 'Customs database', d: 'Export shipments, Dec 2025 - Nov 2026', when: '10 Dec 2026' },
     ],
     signals: o.signals.map((x, i) => ({ ...x, n: i + 4 })),
   };
@@ -48,13 +56,13 @@ const list = [
     brief: 'The best-known name in Europe for large plants. Since 2024 it has grown more in service than in machine sales.',
     who: ['Plants from 200 to 600 kilos per batch for large roasters.', 'Three sites, one of them for spare parts.'], lead: ['Controlled by a family foundation since 2011.'],
     registry: [['Legal form', 'GmbH'], ['Registered office', 'Stuttgart'], ['Local units', '3'], ['Status', 'Active'], ['Business', 'Food plants']],
-    sell: { good: ['Large maintenance budget', 'Opening to foreign suppliers for the first time'], care: ['Formal tenders and long lead times'], when: 'After March, when the call for new suppliers closes.' },
+    sell: { good: ['Large maintenance budget', 'Opening to foreign suppliers for the first time'], care: ['Long lead times: head office decides'], when: 'After March, when the selection of new suppliers closes.' },
     revenue: rev(2021, 58, 61, 63.5, 66.2, 67.9), staff: rev(2022, 282, 288, 295, 301), figures: 'Steady growth between 2% and 5% a year. Service is now a third of revenue.',
     exp: { share: 64, rows: [['United States', 19], ['Italy', 12], ['Brazil', 11], ['Other countries', 22]] },
     products: [['Large plants', 'From 200 to 600 kg per batch'], ['Service', 'Multi-year contracts']], where: [['Strong point', 'Large roasters'], ['Weak point', 'Deliveries over twelve months']],
     relations: [['Competitor', 'Officine Tramonte, Schio'], ['Client', 'Three European coffee groups']],
-    signals: [{ d: '2 Dec 2026', t: 'Call for new suppliers opened', src: 'Company website' }, { d: '17 Sep 2026', t: 'New spare parts centre in Trieste', src: 'Trade press' }],
-    deep: [{ q: 'What do they want from new suppliers?', a: 'The call mentions automation and metalwork [4]. The full requirements can be downloaded after registering.' }], missing: ['2025 profit: full accounts not published yet.'] }),
+    signals: [{ d: '2 Dec 2026', t: 'Selection of new suppliers opened', src: 'Company website' }, { d: '17 Sep 2026', t: 'New spare parts centre in Trieste', src: 'Trade press' }],
+    deep: [{ q: 'What do they want from new suppliers?', a: 'The page mentions automation and metalwork [4]. The full requirements can be downloaded after registering.' }], missing: ['2025 profit: full accounts not published yet.'] }),
   mk({ id: 'caffe-sorgente', name: 'Torrefazione Sorgente', legal: 'Sorgente S.p.A.', city: 'Trieste', prov: 'Trieste', land: 'Italy', sector: 'roasted coffee', site: 'sorgente.example', year: 1948, vat: '00000000103',
     brief: 'A roaster with its own brand, strong in cafés in north-east Italy. It is moving its sales towards capsules.',
     who: ['Sells to about 2,600 cafés and three supermarket chains.', 'Roasts in the port of Trieste, next to the green coffee warehouses.'], lead: ['Third generation in charge since 2019.'],
@@ -68,17 +76,17 @@ const list = [
   mk({ id: 'lyon-torref', name: 'Atelier Torréfact', legal: 'Atelier Torréfact SAS', city: 'Lyon', prov: 'Rhône', land: 'France', sector: 'workshop roasters', site: 'torrefact.example', year: 2012, vat: 'FR 000000104',
     brief: 'Builds small electric roasters for workshops and schools. Growing fast, from small numbers.',
     who: ['Machines from 1 to 10 kilos, all electric.'], lead: ['Two founders, still in charge.'], registry: [['Legal form', 'SAS'], ['Registered office', 'Lyon'], ['Status', 'Active'], ['Business', 'Food machinery']],
-    sell: { good: ['Funding round closed in October'], care: ['Little structure for large supplies'], when: 'Now: they are choosing suppliers for 2027.' },
+    sell: { good: ['Orders from abroad growing fast'], care: ['Little structure for large supplies'], when: 'Now: they are choosing suppliers for 2027.' },
     revenue: rev(2021, 1.1, 1.9, 2.8, 3.7, 5.2), staff: rev(2022, 12, 17, 22, 29), figures: 'Revenue up almost fivefold in four years.', exp: { share: 41, rows: [['Belgium', 14], ['Switzerland', 13], ['Italy', 8], ['Other countries', 6]] },
-    products: [['Electric roasters', 'From 1 to 10 kg']], where: [['Strong point', 'Schools and workshops']], relations: [['Investor', 'Regional fund']],
-    signals: [{ d: '19 Oct 2026', t: 'Raised 2.5 million in funding', src: 'Trade press' }], deep: [{ q: 'How will they use the funding?', a: 'They mention a 20-kilo machine and a service network [4]. There are no public dates.' }], missing: ['2025 accounts in short form: margins not visible.'] }),
+    products: [['Electric roasters', 'From 1 to 10 kg']], where: [['Strong point', 'Schools and workshops']], relations: [['Supplier', 'Heating element workshop, Grenoble']],
+    signals: [{ d: '19 Oct 2026', t: 'Opened a service network in Switzerland and Belgium', src: 'Trade press' }], deep: [{ q: 'What are they preparing?', a: 'They mention a 20-kilo machine and a service network [4]. There are no public dates.' }], missing: ['2025 accounts in short form: margins not visible.'] }),
   mk({ id: 'quadri-bassi', name: 'Bassi Quadri', legal: 'Bassi Quadri S.r.l.', city: 'Brescia', prov: 'Brescia', land: 'Italy', sector: 'control panels', site: 'bassiquadri.example', year: 1991, vat: '00000000105',
     brief: 'Control panels and software for machine makers. Its first client accounts for almost a quarter of revenue.', who: ['Designs and wires panels to customer drawings.'], lead: ['A single majority shareholder.'], registry: [['Legal form', 'S.r.l.'], ['Registered office', 'Brescia'], ['Status', 'Active'], ['Business', 'Electrical equipment']],
     sell: { good: ['Looking for new sectors'], care: ['Depends on few clients'], when: 'Before the summer.' }, revenue: rev(2021, 6.2, 6.9, 7.1, 7, 7.4), staff: rev(2022, 39, 40, 41, 41), figures: 'Stable revenue, margin slightly down.', exp: { share: 12, rows: [['Germany', 8], ['Other countries', 4]] },
     products: [['Custom panels', 'Up to 630 A']], where: [['Strong point', 'Food machinery']], relations: [['Client', 'Officine Tramonte, Schio']], signals: [{ d: '11 Sep 2026', t: 'Quality certificate renewed', src: 'Certification body' }], deep: [{ q: 'How much does the first client weigh?', a: 'The notes to the accounts state 23% of revenue [1], without naming the client.' }], missing: ['Client list not public.'] }),
   mk({ id: 'alpenkaffee', name: 'Alpenkaffee', legal: 'Alpenkaffee AG', city: 'Zurich', prov: 'Zurich', land: 'Switzerland', sector: 'roasted coffee', site: 'alpenkaffee.example', year: 1983, vat: 'CHE 000.000.106',
     brief: 'A Swiss roaster supplying offices and hotels. It has announced a move to electric roasters by 2028.', who: ['Sells mostly through company subscriptions.'], lead: ['Run by managers from outside the family since 2021.'], registry: [['Legal form', 'AG'], ['Registered office', 'Zurich'], ['Status', 'Active'], ['Business', 'Coffee processing']],
-    sell: { good: ['Public electrification plan'], care: ['Suppliers chosen every three years'], when: 'In 2027: the tender is expected in autumn.' }, revenue: rev(2021, 19, 20.6, 22, 23.1, 23.9), staff: rev(2022, 66, 68, 71, 72), figures: 'Steady growth, supported by subscriptions.', exp: { share: 8, rows: [['Austria', 5], ['Germany', 3]] },
+    sell: { good: ['Public electrification plan'], care: ['Suppliers chosen every three years'], when: 'In summer 2027, before contracts are renewed.' }, revenue: rev(2021, 19, 20.6, 22, 23.1, 23.9), staff: rev(2022, 66, 68, 71, 72), figures: 'Steady growth, supported by subscriptions.', exp: { share: 8, rows: [['Austria', 5], ['Germany', 3]] },
     products: [['Office subscriptions', 'Machine and coffee included']], where: [['Strong point', 'Offices and hotels']], relations: [['Supplier', 'Rosterwerk, Stuttgart']], signals: [{ d: '6 Nov 2026', t: 'Plan for electric roasters by 2028', src: 'Annual report' }], deep: [{ q: 'How many machines will they replace?', a: 'The report mentions four roasters [4]. Models and suppliers are not stated.' }], missing: ['Budget for the plan.'] }),
   mk({ id: 'donau-roest', name: 'Donau Rösterei', legal: 'Donau Rösterei GmbH', city: 'Vienna', prov: 'Vienna', land: 'Austria', sector: 'roasted coffee', site: 'donauroest.example', year: 2004, vat: 'ATU 00000107',
     brief: 'A mid-sized roaster in Vienna, with twelve coffee shops of its own.', who: ['Sells half of its coffee in its own shops.'], lead: ['The founder is still in charge.'], registry: [['Legal form', 'GmbH'], ['Registered office', 'Vienna'], ['Status', 'Active'], ['Business', 'Coffee processing']],
@@ -102,7 +110,15 @@ export const LISTS = [
   { id: 'caffe', name: 'Coffee supply chain', color: '#e9a9a2', dot: '#c96a60', ids: ['tramonte', 'rosterwerk', 'caffe-sorgente', 'lyon-torref', 'alpenkaffee', 'donau-roest'], when: '2 d ago' },
   { id: 'fornitori', name: 'Suppliers to review', color: '#a9cdb9', dot: '#3f8a6a', ids: ['quadri-bassi', 'fonderia-leogra'], when: '6 d ago' },
 ];
+// Le nove sezioni del dossier, come nell'app
 export const CHAPTERS = [
-  ['breve', 'In short', 'Who they are and what they do'], ['camerali', 'Register data', 'How the company is registered'], ['vende', 'For sellers', 'Points in favour, cautions and the right time'], ['numeri', 'Figures', 'Accounts and people'],
-  ['estero', 'Foreign trade', 'Where sales go'], ['cosa', 'What they sell', 'Products and services'], ['forte', 'Where they are strong', 'Position against the others'], ['relazioni', 'Relationships', 'Who they work with'], ['segnali', 'Signals', 'Recent facts, with the date'], ['deep', 'In depth', 'Questions and answers on the dossier'],
+  ['sintesi', 'Summary', 'Who they are, where, how they are registered'],
+  ['prodotti', 'Products and services', 'What they sell'],
+  ['mercati', 'Business and markets', 'Where they are strong and how to approach them'],
+  ['relazioni', 'Relationships', 'Who they work with'],
+  ['segnali', 'Signals', 'Recent facts, with the date'],
+  ['dogana', 'Customs', 'Shipments abroad, month by month'],
+  ['bilanci', 'Accounts', 'Revenue and people, year by year'],
+  ['cambiato', 'What has changed', 'What’s new since the last reading'],
+  ['fonti', 'Sources', 'To refresh, exclude or add'],
 ];

@@ -1,18 +1,18 @@
 ---
 // 17% = 8% per trovare nuovi clienti + 9% per studiarli (Salesforce, State of Sales, sesta edizione, 2024, pagina 13).
-// Su 1.700 ore l'anno fanno 289: arrotondato a 290. La ricerca sulle aziende è la parte da 9 punti su 17.
+// Su 40 ore a settimana sono 6,8: arrotondate a 7. Per 42,5 settimane fanno 298 ore l'anno a persona. La ricerca sulle aziende è la parte da 9 punti su 17.
 ---
 <section class="tone tone-chiaro ore" data-scene="nudo" data-tone="chiaro">
   <div class="wrap">
-    <h2><span>290 ore</span> l’anno</h2>
+    <h2>Quasi <span>300 ore</span> l’anno</h2>
     <p class="lead">È il tempo che un commerciale passa a cercare aziende e a capire quali contano. E nel tuo team?</p>
     <form class="conto" onsubmit="return false">
-      <p class="campo"><label for="o-p">Persone che cercano aziende</label><output for="o-p" data-v="p">2</output><input id="o-p" type="range" min="1" max="30" step="1" value="2" /></p>
+      <p class="campo"><label for="o-p">Persone che cercano aziende</label><output for="o-p" data-v="p">1</output><input id="o-p" type="range" min="1" max="30" step="1" value="1" /></p>
       <p class="campo"><label for="o-h">Ore a settimana, a testa</label><output for="o-h" data-v="h">7</output><input id="o-h" type="range" min="1" max="20" step="1" value="7" /></p>
-      <p class="ris"><span>Passate a cercare</span><output for="o-p o-h"><b data-r="tot">595</b> ore l’anno</output></p>
-      <p class="ris si"><span>Di ricerca, che Argus e Lynx possono fare per te</span><output for="o-p o-h"><b data-r="sift">315</b> ore l’anno</output></p>
+      <p class="ris"><span>Passate a cercare</span><output for="o-p o-h"><b data-r="tot">298</b> ore l’anno</output></p>
+      <p class="ris si"><span>Di ricerca, che Argus e Lynx possono fare per te</span><output for="o-p o-h"><b data-r="sift">158</b> ore l’anno</output></p>
     </form>
-    <p class="nota">Il 17% della settimana lavorativa (<a href="https://www.salesforce.com/news/stories/sales-ai-statistics-2024/" target="_blank" rel="noopener">Salesforce, State of Sales 2024</a>) su 1.700 ore l’anno. Il calcolo è nostro: persone × ore × 42,5 settimane. Per la ricerca contiamo 9 di quei 17 punti.</p>
+    <p class="nota">Il 17% della settimana lavorativa (<a href="https://www.salesforce.com/news/stories/sales-ai-statistics-2024/" target="_blank" rel="noopener">Salesforce, State of Sales 2024</a>), cioè circa 7 ore. Il calcolo è nostro: persone × ore × 42,5 settimane. Per la ricerca contiamo 9 di quei 17 punti.</p>
   </div>
 </section>
 <script>

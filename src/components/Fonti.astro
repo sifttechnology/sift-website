@@ -1,22 +1,22 @@
 ---
 // Ogni affermazione porta alla sua fonte: si tocca la frase, si apre la prova.
 const fonti = [
-  { n: 1, t: 'Registro imprese', d: 'Bilancio depositato il 30 settembre 2026', q: 'Ricavi delle vendite: 32.140.000 €' },
-  { n: 2, t: 'Annuncio di lavoro', d: 'Pubblicato il 4 dicembre 2026', q: 'Cerchiamo quattro tecnici per la linea di confezionamento.' },
-  { n: 3, t: 'Albo pretorio', d: 'Permesso rilasciato il 18 novembre 2026', q: 'Ampliamento del reparto produttivo, 1.900 m².' },
+  { n: 1, t: 'Registro imprese', d: 'Bilancio depositato il 30 settembre 2026', q: 'Ricavi delle vendite: 32.140.000 €', r: 'Il bilancio è depositato, quindi la cifra è ufficiale. L’ho arrotondata.' },
+  { n: 2, t: 'Annuncio di lavoro', d: 'Pubblicato il 4 dicembre 2026', q: 'Cerchiamo quattro tecnici per la linea di confezionamento.', r: 'Quattro posti insieme, sulla stessa linea: la produzione sta crescendo.' },
+  { n: 3, t: 'Albo pretorio', d: 'Permesso rilasciato il 18 novembre 2026', q: 'Ampliamento del reparto produttivo, 1.900 m².', r: 'Un reparto più grande può voler dire nuove macchine da comprare.' },
 ];
 ---
 <section class="tone tone-chiaro fonti" data-scene="carta" data-tone="chiaro">
   <div class="wrap">
-    <h2>Di ogni frase puoi vedere la fonte</h2>
-    <p class="lead">Tocca una frase qui sotto e guarda da dove viene.</p>
+    <h2>Di ogni informazione vedi la fonte, di ogni frase il ragionamento</h2>
+    <p class="lead">Tocca una frase: vedi da dove viene e come ci siamo arrivati.</p>
     <div class="prova">
       <p class="testo">Molino del Sile <span role="button" tabindex="0" data-f="0" aria-pressed="true">fattura 32 milioni di euro</span>, <span role="button" tabindex="0" data-f="1" aria-pressed="false">sta cercando quattro tecnici di linea</span> e <span role="button" tabindex="0" data-f="2" aria-pressed="false">ha il permesso per un nuovo reparto</span>.</p>
       <div class="fonte" aria-live="polite">
-        {fonti.map((f, i) => <div class="f" data-i={i} hidden={i !== 0}><strong>{f.t}</strong><q>{f.q}</q><span>{f.d}</span></div>)}
+        {fonti.map((f, i) => <div class="f" data-i={i} hidden={i !== 0}><div><h3>Fonte</h3><strong>{f.t}</strong><q>{f.q}</q><span>{f.d}</span></div><div class="rag"><h3>Ragionamento</h3><p>{f.r}</p></div></div>)}
       </div>
     </div>
-    <p class="soft nota">Esempio con dati inventati. Se una fonte non basta, Argus scrive “da verificare” e Lynx lo mette sotto “Cosa manca”.</p>
+    <p class="soft nota">Esempio con dati inventati. Se una fonte non basta, Argus scrive “da confermare” e dice che cosa manca.</p>
   </div>
 </section>
 <script>
@@ -37,10 +37,11 @@ const fonti = [
   .testo { font-size: clamp(1.6rem, 3.5vw, 3.4rem); line-height: 1.28; letter-spacing: -.026em; font-weight: 480; font-stretch: 108%; text-wrap: wrap; }
   .testo [role=button] { cursor: pointer; -webkit-box-decoration-break: clone; box-decoration-break: clone; background: linear-gradient(#bfeedd, #bfeedd) 0 100% / 100% .12em no-repeat; border: 0; padding: 0 .08em; font: inherit; letter-spacing: inherit; text-align: left; transition: background-size .45s var(--out); border-radius: 4px; }
   .testo [role=button]:hover { background-size: 100% .3em; } .testo [role=button][aria-pressed='true'] { background-size: 100% 100%; }
-  .fonte { min-height: 13rem; border-top: 2px solid var(--ink); padding-top: 1.25rem; }
-  .f:not([hidden]) { display: flex; flex-direction: column; gap: .8rem; animation: su .5s var(--out); }
+  .fonte { min-height: 20rem; border-top: 2px solid var(--ink); padding-top: 1.25rem; }
+  h2 { max-width: 17em; } .f h3 { font-size: 1rem; font-weight: 600; font-stretch: 100%; letter-spacing: 0; color: var(--smeraldo); } .f > div { display: flex; flex-direction: column; gap: .5rem; } .rag { background: #dff5ec; border-radius: 14px; padding: 1rem 1.15rem; }
+  .f:not([hidden]) { display: flex; flex-direction: column; gap: 1.25rem; animation: su .5s var(--out); }
   .f strong { font-size: var(--t-3); font-weight: 600; } .f q { font-size: 1.2rem; line-height: 1.45; quotes: '“' '”'; } .f span { color: var(--soft); }
   @keyframes su { from { opacity: 0; transform: translateY(14px); } }
   .nota { margin-top: 2.5rem; font-size: 1rem; max-width: 42em; }
-  @media (max-width: 900px) { .prova { grid-template-columns: 1fr; } .fonte { min-height: 11rem; } }
+  @media (max-width: 900px) { .prova { grid-template-columns: 1fr; } .fonte { min-height: 19rem; } }
 </style>

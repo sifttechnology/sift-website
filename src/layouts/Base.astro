@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 import monaUrl from '@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-normal.woff2?url';
+import Chat from '../components/Chat.astro';
 import Logo from '../components/Logo.astro';
 import lingua from '../scripts/lingua.js?raw';
 const { title, description, tone = 'abete', footer = true, preload = [], sceltaLingua = true } = Astro.props;
@@ -87,6 +88,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
         </footer>
       )}
     </div>
+    <Chat />
     <dialog class="cookie" aria-labelledby="ck-t" data-lenis-prevent>
       <h2 id="ck-t">Preferenze cookie</h2>
       <p>Usiamo Google Analytics per capire quali pagine servono e quali no, solo se lo accetti. Senza, il sito funziona uguale.</p>
