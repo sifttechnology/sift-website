@@ -4,7 +4,7 @@
 import { CHAT } from '../data/chat.mjs';
 const prova = !!process.env.SITO_PROVA;
 ---
-{CHAT && <aside class="chat tone tone-chiaro" data-chat={CHAT} data-prova={prova ? '1' : undefined} data-lenis-prevent>
+{CHAT && <aside class="chat tone tone-chiaro" data-chat={CHAT} data-prova={prova ? '1' : undefined} data-ciao="Ciao, sono Alessandro Bellucco, founder di SIFT. Che aziende stai cercando, o quale vuoi conoscere meglio? Scrivimi qui: ti rispondo entro un giorno lavorativo." data-lenis-prevent>
   <div class="chat-box" id="chat-box" role="dialog" aria-labelledby="chat-t" tabindex="-1" hidden>
     <div class="chat-h"><h2 id="chat-t">Parla con il founder</h2><button type="button" data-chat-via aria-label="Chiudi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></div>
     <p role="status" data-chat-n data-apro="Apro la chat…" data-no="La chat non si è aperta. Scrivici per email: rispondiamo entro un giorno lavorativo." data-provano="Nell’anteprima la chat resta spenta. Si apre sul sito online."></p>
@@ -23,7 +23,7 @@ const prova = !!process.env.SITO_PROVA;
   :global(html.menu-open) .chat { display: none; } @media (max-width: 760px) { .chat-b { padding: 0; width: 52px; justify-content: center; } .chat-b span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 </style>
 <script>
-  const w = window as any; let stato: 'no' | 'carica' | 'si' = 'no';
+  const w = window as any; let stato: 'no' | 'carica' | 'si' = 'no', saluto = false;
   const riquadro = () => document.querySelector<HTMLElement>('.chat');
   // Nella demo sul telefono il posto in basso serve ai comandi
   const stretto = () => !!document.querySelector('.dive') && innerWidth < 900;
@@ -33,6 +33,9 @@ const prova = !!process.env.SITO_PROVA;
   function carica(apri: boolean) {
     const c = riquadro()!; stato = 'carica'; w.$crisp = []; w.CRISP_WEBSITE_ID = c.dataset.chat; w.CRISP_RUNTIME_CONFIG = { locale: document.documentElement.lang };
     const male = () => { if (stato !== 'carica') return; stato = 'no'; if (apri) mostra(true, 'no'); }, t = setTimeout(male, 15000);
+    w.$crisp.push(['config', 'color:theme', ['teal']]);
+    // Il saluto compare all'apertura, una volta sola, e solo se non c'è già una conversazione
+    w.$crisp.push(['on', 'chat:opened', () => { if (saluto || w.$crisp.is?.('session:ongoing')) return; saluto = true; w.$crisp.push(['do', 'message:show', ['text', c.dataset.ciao]]); }]);
     w.$crisp.push(['on', 'session:loaded', () => { clearTimeout(t); stato = 'si'; mostra(false); if (apri) apriCrisp(); else if (stretto()) w.$crisp.push(['do', 'chat:hide']); }]);
     w.$crisp.push(['on', 'chat:closed', () => { if (stretto()) w.$crisp.push(['do', 'chat:hide']); }]);
     const s = document.createElement('script'); s.async = true; s.src = 'https://client.crisp.chat/l.js'; s.onerror = () => { clearTimeout(t); s.remove(); male(); }; document.head.append(s);
