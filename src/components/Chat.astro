@@ -34,8 +34,11 @@ const prova = !!process.env.SITO_PROVA;
     const c = riquadro()!; stato = 'carica'; w.$crisp = []; w.CRISP_WEBSITE_ID = c.dataset.chat; w.CRISP_RUNTIME_CONFIG = { locale: document.documentElement.lang };
     const male = () => { if (stato !== 'carica') return; stato = 'no'; if (apri) mostra(true, 'no'); }, t = setTimeout(male, 15000);
     w.$crisp.push(['config', 'color:theme', ['teal']]);
-    // Il saluto compare all'apertura, una volta sola, e solo se non c'è già una conversazione
-    w.$crisp.push(['on', 'chat:opened', () => { if (saluto || w.$crisp.is?.('session:ongoing')) return; saluto = true; w.$crisp.push(['do', 'message:show', ['text', c.dataset.ciao]]); }]);
+    // Il saluto compare all'apertura, una volta sola. A chi ha già scritto Crisp mostra una sua frase automatica: al suo posto va la nostra
+    const ciao = c.dataset.ciao!, crisp = () => document.querySelector('.crisp-client');
+    const nostra = () => { const box = crisp(); if (!box) return; const giro = document.createTreeWalker(box, NodeFilter.SHOW_TEXT); while (giro.nextNode()) { const n = giro.currentNode, v = n.nodeValue!; if (/^\s*(Come possiamo aiutarti|How can we help)\b.*SIFT/i.test(v)) n.nodeValue = ciao; else if (v.startsWith(ciao + ' ')) n.nodeValue = ciao; } };
+    new MutationObserver(nostra).observe(document.body, { childList: true, subtree: true, characterData: true });
+    w.$crisp.push(['on', 'chat:opened', () => { if (!saluto && !w.$crisp.is?.('session:ongoing')) w.$crisp.push(['do', 'message:show', ['text', ciao]]); saluto = true; nostra(); }]);
     w.$crisp.push(['on', 'session:loaded', () => { clearTimeout(t); stato = 'si'; mostra(false); if (apri) apriCrisp(); else if (stretto()) w.$crisp.push(['do', 'chat:hide']); }]);
     w.$crisp.push(['on', 'chat:closed', () => { if (stretto()) w.$crisp.push(['do', 'chat:hide']); }]);
     const s = document.createElement('script'); s.async = true; s.src = 'https://client.crisp.chat/l.js'; s.onerror = () => { clearTimeout(t); s.remove(); male(); }; document.head.append(s);

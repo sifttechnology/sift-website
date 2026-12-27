@@ -42,10 +42,11 @@ D form(int f,vec3 off){
   d.p=a.xyz;d.len=a.w;d.tint=b.y;d.a=b.z;d.th=b.w;float r=b.x;
   if(f==0){float o=smoothstep(.1,.95,sin(uTime*.42+b.x*6.2832)*.5+.5);d.tint=b.y*o;d.a*=mix(1.,1.+.6*o,b.y);d.len*=1.+b.y*.35*o;d.th*=1.+b.y*o;r=0.;}
   if(f==1){d.p.xy+=vec2(sin(uTime*.1+aSeed.x*30.),cos(uTime*.13+aSeed.y*30.))*.18;r+=sin(uTime*.08+aSeed.z*9.)*.3;}
-  if(f==4){float an=a.x+uTime*a.z;float R=a.y;float k=.46;d.p=vec3(cos(an)*R,sin(an)*R*k,sin(an)*R*-.55);r=atan(k*cos(an),-sin(an));}
+  vec3 g=vec3(0.);
+  if(f==4){float an=a.x+uTime*a.z;float R=a.y;float k=.46;d.p=vec3(cos(an)*R,sin(an)*R*k,sin(an)*R*-.55);g=vec3(-sin(an),k*cos(an),-.55*cos(an));float l=length(g);g/=l;d.len*=l;}
   if(f==5){d.p.y+=sin(a.x*.55+uTime*.35)*.22+cos(a.z*.8-uTime*.28)*.26;}
   d.p=d.p*off.z+vec3(off.xy,0.);d.len*=off.z;d.th*=off.z;
-  d.u=vec3(cos(r),sin(r),0.);
+  d.u=f==4?g:vec3(cos(r),sin(r),0.);
   return d;
 }
 void main(){
@@ -57,7 +58,7 @@ void main(){
   float len=mix(A.len,B.len,m),th=mix(A.th,B.th,m);
   float tint=mix(A.tint,B.tint,m);float al=mix(A.a,B.a,m);
   float lens=(1.-smoothstep(.35,1.5,distance(p.xy,uPtr.xy)))*uPtr.z;
-  u=normalize(mix(u,vec3(1.,0.,0.),lens*.85));tint=max(tint,lens*.9);al=min(1.,al*(1.+lens*.6));
+  float fermo=mix(uFrom==4?1.:0.,uTo==4?1.:0.,m);u=normalize(mix(u,vec3(1.,0.,0.),lens*.85*(1.-fermo)));lens*=1.-fermo;tint=max(tint,lens*.9);al=min(1.,al*(1.+lens*.6));
   vec3 v=normalize(cross(vec3(0.,0.,1.),u)+vec3(0.,1e-4,0.));
   vec3 w=p+u*aQuad.x*len*.5+v*aQuad.y*th*.5;
   w.xy+=uCam*(1.+w.z*.09);
@@ -82,8 +83,9 @@ function formations(N) {
   { let x = -8.4, y = 4.4, i = 0; const pts = []; while (y > -4.6) { const w = 0.12 + r() * 0.5; if (x + w > 8.4 - (r() < 0.12 ? 3 : 0)) { x = -8.4; y -= 0.34; continue; } pts.push([x + w / 2, y, w]); x += w + 0.13; } const hot = pts.map((_, k) => Math.sin(k * 0.21) > 0.93); for (; i < N; i++) { const k = i % pts.length, p = pts[k]; put(1, i, p[0], p[1], -0.5, p[2], 0, hot[k] ? 1 : 0, i < pts.length ? 1 : 0, 0.06); } }
   // classifica: barre ordinate, ognuna fatta di righe
   { const rows = 13; for (let i = 0; i < N; i++) { const k = i % rows, L = 7.4 * Math.pow(0.86, k), sub = Math.floor(r() * 6), x = r() * L; put(2, i, -0.6 + x, 2.9 - k * 0.47 + (sub - 2.5) * 0.052, 0, 0.1 + r() * 0.26, 0, k < 3 ? 1 : 0, (k < 3 ? 0.95 : 0.8) * (1 - Math.pow(x / L, 6) * 0.8), 0.026); } }
-  // orbita: tutto gira attorno a una sola azienda
-  { const rings = 17; for (let i = 0; i < N; i++) { const k = Math.floor(Math.pow(r(), 0.72) * rings), R = 0.7 + k * 0.235, a = r() * 6.2832; const arc = Math.sin(a * 1 + k * 1.9) > 0.55 && k % 3 === 0; put(3, i, a, R, (k % 2 ? 1 : -1) * (0.028 / (0.6 + k * 0.12)), 0.1 + r() * 0.2, 0, arc ? 1 : 0, 0.9, 0.024); } }
+  // orbita: anelli continui attorno a una sola azienda. I pezzi sono in fila e si toccano, così ogni anello è una linea sola
+  { const R = Array.from({ length: 13 }, (_, k) => 0.72 + k * 0.315), tot = R.reduce((a, b) => a + b, 0); let i = 0;
+    R.forEach((v, k) => { const n = k === R.length - 1 ? N - i : Math.round(N * v / tot), passo = 6.2832 / n; for (let j = 0; j < n; j++, i++) { const a = j * passo, arco = k % 3 === 1 ? Math.min(1, Math.max(0, (Math.cos(a - k * 1.9) - 0.45) * 5)) : 0; put(3, i, a, v, (k % 2 ? 1 : -1) * (0.028 / (0.6 + k * 0.12)), passo * v * 1.4 + 0.04, 0, arco, 1, 0.024 + arco * 0.012); } }); }
   // reticolo: superficie calma
   { const cols = 96; for (let i = 0; i < N; i++) { const c = i % cols, z = Math.floor(i / cols); const depth = (N / cols); put(4, i, (c / (cols - 1) - 0.5) * 24, -2.7, -8.5 + (z / depth) * 11.5, 0.15, 0, r() < 0.05 ? 1 : 0, 0.75, 0.022); } }
   // mappa: l'Europa ferma, con pochi punti che si accendono piano
@@ -128,7 +130,7 @@ export function startAmbient(canvas, ground) {
   const ptr = { x: 0, y: 0, tx: 0, ty: 0, on: 0, ton: 0 };
   const cam = [0, 0];
 
-  const resize = () => { const dpr = Math.min(devicePixelRatio || 1, small ? 1.6 : 1.75); W = canvas.clientWidth || innerWidth; H = canvas.clientHeight || innerHeight; const w = Math.round(W * dpr), h = Math.round(H * dpr); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } measure(); };
+  const resize = () => { const dpr = Math.min(devicePixelRatio || 1, small ? 2.5 : 2); W = canvas.clientWidth || innerWidth; H = canvas.clientHeight || innerHeight; const w = Math.round(W * dpr), h = Math.round(H * dpr); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } measure(); };
   const measure = () => { const y = scrollY; stops = [...document.querySelectorAll('[data-scene]')].map((el) => { const r = el.querySelector('[data-spot]')?.getBoundingClientRect(); return { el, name: el.dataset.scene, tone: el.dataset.tone, top: el.getBoundingClientRect().top + y, spot: r?.width ? { x: r.left + r.width / 2, y: r.top + y + r.height / 2, w: r.width, h: r.height } : null }; }).sort((a, b) => a.top - b.top); };
   const pick = (stop) => {
     const s = SCENES[stop.name] || SCENES.hero; if (W / H >= 0.85) return s;
