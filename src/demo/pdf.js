@@ -1,25 +1,31 @@
 // Scrive il PDF nel browser, dai dati che si vedono nella demo: niente parte verso internet.
 // jsPDF si scarica dal nostro sito solo al primo clic.
 const W = 210, H = 297, M = 22, L = W - M * 2;
-const BLU = '#14213a';
 const pulito = (t) => String(t).replace(/−/g, '-').replace(/\u00a0/g, ' ');
-export async function scarica({ file, tema, marca, titolo, sotto, meta = [], blocchi, nota, pagina }) {
+export async function scarica({ file, tema, marca, titolo, sotto, meta = [], blocchi, nota, pagina, asp }) {
+  const BLU = asp.col, TIT = asp.serif ? 'times' : 'helvetica', ce = asp.al === 'ce', X = ce ? W / 2 : M, A = ce ? { align: 'center' } : {};
   const { jsPDF } = await import('jspdf');
   const d = new jsPDF({ unit: 'mm', format: 'a4', compress: true }); let y = 0;
   const col = (c) => d.setTextColor(c), font = (s, b) => { d.setFont('helvetica', b ? 'bold' : 'normal'); d.setFontSize(s); };
   const righe = (t, w) => d.splitTextToSize(pulito(t), w);
   const posto = (h) => { if (y + h > H - 24) { d.addPage(); y = 26; } };
   const testo = (t, { s = 10.5, b, c = '#24332e', x = M, w = L, dopo = 3 } = {}) => { font(s, b); const r = righe(t, w), h = s * 0.5; for (const k of r) { posto(h); font(s, b); col(c); d.text(k, x, y); y += h; } y += dopo; };
-  // Copertina: come quella dell'app, foglio bianco, titolo serif e onda di linee in basso
-  const serif = (s) => { d.setFont('times', 'bold'); d.setFontSize(s); };
-  col(BLU); font(20, true); d.text('SIFT', M, 34); font(6.5, true); d.text('TECHNOLOGY', M, 38, { charSpace: 0.7 });
-  d.setDrawColor('#4a8fcf'); d.setLineWidth(0.6); d.line(M, 78, M + 16, 78);
-  font(9); col('#5a6a80'); d.text(marca.toUpperCase(), M, 90, { charSpace: 0.8 });
-  serif(34); col(BLU); const tt = d.splitTextToSize(pulito(titolo), L); d.text(tt, M, 105, { lineHeightFactor: 1.1 }); y = 105 + (tt.length - 1) * 13.2 + 13;
-  d.setFont('times', 'italic'); d.setFontSize(14); col('#5a6a80'); d.text(righe(sotto, L - 25), M, y, { lineHeightFactor: 1.35 });
-  d.setLineWidth(0.12); d.setDrawColor('#9dbbdc'); for (let k = 0; k < 26; k++) { const o = k * 2.6; d.lines([[38, -10 - k * 0.5, 62, -52 - k * 0.4, 105, -62]], 105 + o, H + 6 + k * 0.7); }
-  font(10); col(BLU); meta.forEach((m, i) => d.text(pulito(m), M, H - 58 + i * 6)); font(8.5); col('#5a6a80'); d.text(righe(nota, 78), M, H - 26);
-  d.addPage(); y = 28;
+  const serif = (s) => { d.setFont(TIT, 'bold'); d.setFontSize(s); };
+  if (asp.cop) {
+    // Copertina: stile, colore, carattere e allineamento sono quelli scelti in Aspetto
+    const fa = asp.stile === 'fascia', mi = asp.stile === 'minima', cl = asp.stile === 'classica', su = fa ? '#ffffff' : BLU, giu = fa ? '#ffffff' : '#5a6a80';
+    if (fa) { d.setFillColor(BLU); d.rect(0, 0, W, 158, 'F'); }
+    if (cl) { d.setDrawColor(BLU); d.setLineWidth(0.4); d.rect(12, 12, W - 24, H - 24); d.setLineWidth(0.15); d.rect(14, 14, W - 28, H - 28); }
+    if (asp.logo) { const k = Math.min(46 / asp.logo.w, 20 / asp.logo.h), w = asp.logo.w * k, h = asp.logo.h * k; d.addImage(asp.logo.src, asp.logo.tipo, ce ? (W - w) / 2 : M, 26, w, h); }
+    else { col(su); font(20, true); d.text('SIFT', X, 34, A); font(6.5, true); d.text('TECHNOLOGY', X, 38, A); }
+    if (!mi) { d.setDrawColor(fa ? '#ffffff' : '#4a8fcf'); d.setLineWidth(0.6); d.line(ce ? X - 8 : M, 78, ce ? X + 8 : M + 16, 78); font(9); col(giu); d.text(marca.toUpperCase(), X, 90, A); }
+    serif(34); col(su); const tt = d.splitTextToSize(pulito(titolo), L); d.text(tt, X, 105, { lineHeightFactor: 1.1, ...A }); y = 105 + (tt.length - 1) * 13.2 + 13;
+    d.setFont(TIT, asp.serif ? 'italic' : 'normal'); d.setFontSize(14); col(giu); d.text(righe(sotto, L - 25), X, y, { lineHeightFactor: 1.35, ...A });
+    if (asp.onda) { d.setLineWidth(0.12); d.setDrawColor(BLU === '#14213a' ? '#9dbbdc' : BLU); for (let k = 0; k < 26; k++) d.lines([[38, -10 - k * 0.5, 62, -52 - k * 0.4, 105, -62]], 105 + k * 2.6, H + 6 + k * 0.7); }
+    font(10); col(BLU); [...meta, ...(asp.per ? [asp.perTesto] : []), ...(asp.data ? [asp.oggi] : [])].forEach((m, i) => d.text(pulito(m), ce && !asp.onda ? X : M, H - 64 + i * 6, ce && !asp.onda ? A : {})); font(8.5); col('#5a6a80'); d.text(righe(nota, 78), M, H - 26);
+    d.addPage();
+  }
+  y = 28;
   for (const b of blocchi) {
     if (b.pag && y > 30) { d.addPage(); y = 28; }
     if (b.h) { posto(26); if (y > 30) y += 5; serif(20); col(BLU); const r = righe(b.h, L); d.text(r, M, y); y += r.length * 7 + 2.5; }
@@ -35,6 +41,6 @@ export async function scarica({ file, tema, marca, titolo, sotto, meta = [], blo
     }
   }
   const n = d.getNumberOfPages();
-  for (let i = 2; i <= n; i++) { d.setPage(i); font(7.5, true); col(BLU); d.text('SIFT TECHNOLOGY', M, 15, { charSpace: 0.4 }); font(7.5); col('#5a6a80'); d.text(pulito(`${marca.toUpperCase()} | ${titolo}`).slice(0, 80), W - M, 15, { align: 'right' }); font(8.5); d.text(righe(nota, L - 30)[0], M, H - 12); d.text(pagina(i, n), W - M, H - 12, { align: 'right' }); }
+  for (let i = asp.cop ? 2 : 1; i <= n; i++) { d.setPage(i); font(7.5, true); col(BLU); d.text('SIFT TECHNOLOGY', M, 15, { charSpace: 0.4 }); font(7.5); col('#5a6a80'); d.text(pulito(`${marca.toUpperCase()} | ${titolo}`).slice(0, 80), W - M, 15, { align: 'right' }); font(8.5); d.text(righe(nota, L - 30)[0], M, H - 12); d.text(pagina(i, n), W - M, H - 12, { align: 'right' }); }
   d.save(file);
 }

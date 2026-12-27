@@ -5,7 +5,7 @@ import geo from '../data/geo.json';
 
 // Mappa: una unità di scala per pixel, così etichette e punti restano della stessa misura a ogni ingrandimento.
 // Un dito sposta di lato (in verticale scorre la pagina), due dita ingrandiscono, il mouse trascina.
-export default function EuroMap({ items, open }) {
+export default function EuroMap({ items, open, evid }) {
   const box = useRef(), pts = useRef(new Map()), drag = useRef(0);
   const [size, setSize] = useState(null), [v, setV] = useState(null);
   const pins = items.map((c) => ({ c, p: geo.cities[c.city] })).filter((x) => x.p);
@@ -34,7 +34,7 @@ export default function EuroMap({ items, open }) {
     <div class="lx-map" ref={box} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={up}>
       {v && size && <svg viewBox={`${v.x - (size.w * v.k) / 2} ${v.y - (size.h * v.k) / 2} ${size.w * v.k} ${size.h * v.k}`} role="group" aria-label="Mappa delle aziende">
         <path d={geo.land} class="land" /><path d={geo.italy} class="italy" /><path d={geo.borders} class="bord" />
-        {pins.map(({ c, p }) => { const l = labels[c.id]; return <g key={c.id} class="pin" role="button" tabIndex={0} aria-label={`Apri ${c.name}, ${c.city}`} transform={`translate(${p[0]} ${p[1]}) scale(${v.k})`} onClick={() => tap(c.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(c.id); } }}><circle r="22" class="hit" /><circle r="8" class="dot" />{l && <text x={l[0]} y={l[1]} text-anchor={l[2]}>{c.name}</text>}</g>; })}
+        {pins.map(({ c, p }) => { const l = labels[c.id]; return <g key={c.id} class={c.id === evid ? 'pin ev' : 'pin'} role="button" tabIndex={0} aria-label={`Apri ${c.name}, ${c.city}`} transform={`translate(${p[0]} ${p[1]}) scale(${v.k})`} onClick={() => tap(c.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(c.id); } }}><circle r="22" class="hit" /><circle r="8" class="dot" />{l && <text x={l[0]} y={l[1]} text-anchor={l[2]}>{c.name}</text>}</g>; })}
       </svg>}
       <div class="lx-zoom" onPointerDown={(e) => e.stopPropagation()}><button type="button" aria-label="Ingrandisci" onClick={() => zoom(1 / 1.5)}><Icon n="plus" /></button><button type="button" aria-label="Riduci" onClick={() => zoom(1.5)}><Icon n="minus" /></button><button type="button" aria-label="Mostra tutte le aziende" onClick={() => setV(fit(size))}><Icon n="focus" /></button></div>
     </div>
