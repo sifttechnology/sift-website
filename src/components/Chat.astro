@@ -1,44 +1,52 @@
 ---
-// Il pulsante apre un riquadro nostro. Crisp si carica solo se si preme "Apri la chat": prima non parte nessuna richiesta.
+// "Parla con il founder": ogni collegamento ai contatti apre la chat di Crisp. Prima del clic non parte nessuna richiesta.
+// Chi ha già aperto la chat la ritrova: se c'è il suo cookie, si ricarica da sola e gli arrivano le risposte.
 import { CHAT } from '../data/chat.mjs';
 const prova = !!process.env.SITO_PROVA;
 ---
-{(CHAT || prova) && <aside class="chat tone tone-chiaro" data-chat={CHAT} data-lenis-prevent>
-  <div class="chat-box" id="chat-box" hidden>
-    <h2>Scrivici</h2>
-    <p>Ti rispondiamo entro un giorno lavorativo. Lascia la tua email, così la risposta ti arriva anche se chiudi la pagina.</p>
-    <button type="button" class="btn" data-chat-apri>Apri la chat</button>
-    <p class="chat-n" data-chat-n data-prova="Nell’anteprima la chat è spenta: si accende quando c’è l’account." data-no="La chat non si è aperta. Scrivici a general@sifttechnology.com.">La chat è un servizio di Crisp: si carica solo se la apri. Preferisci l’email? <a href="mailto:general@sifttechnology.com">general@sifttechnology.com</a></p>
+{CHAT && <aside class="chat tone tone-chiaro" data-chat={CHAT} data-prova={prova ? '1' : undefined} data-lenis-prevent>
+  <div class="chat-box" id="chat-box" role="dialog" aria-labelledby="chat-t" tabindex="-1" hidden>
+    <div class="chat-h"><h2 id="chat-t">Parla con il founder</h2><button type="button" data-chat-via aria-label="Chiudi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></div>
+    <p role="status" data-chat-n data-apro="Apro la chat…" data-no="La chat non si è aperta. Scrivici per email: rispondiamo entro un giorno lavorativo." data-provano="Nell’anteprima la chat resta spenta. Si apre sul sito online."></p>
+    <p class="chat-n">La chat è un servizio di Crisp e si carica solo se la apri. <a href="/privacy/">Privacy</a></p>
+    <p class="chat-n">Preferisci l’email? <a href="mailto:general@sifttechnology.com">general@sifttechnology.com</a></p>
   </div>
-  <button type="button" class="chat-b" aria-expanded="false" aria-controls="chat-box" data-si="Chiudi" data-no="Scrivici"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z" /></svg><span>Scrivici</span></button>
+  <button type="button" class="chat-b"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z" /></svg><span>Parla con il founder</span></button>
 </aside>}
 <style>
   .chat { position: fixed; z-index: 40; right: max(1rem, env(safe-area-inset-right)); bottom: calc(1rem + var(--ck, 0px) + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: flex-end; gap: .7rem; background: none !important; pointer-events: none; }
-  .chat > * { pointer-events: auto; } .chat[hidden] { display: none; }
+  .chat > * { pointer-events: auto; } .chat[hidden], .chat-b[hidden] { display: none !important; }
   /* In cima alla pagina ci sono già i pulsanti: questo arriva quando si scorre */
   .chat-b { transition: opacity .3s, transform .4s var(--out), background .2s; } .chat.via .chat-b { opacity: 0; transform: translateY(1rem); visibility: hidden; }
   .chat-b { display: inline-flex; align-items: center; gap: .55rem; min-height: 52px; padding: 0 1.25rem; border-radius: 99px; border: 1.5px solid rgb(247 252 250 / .35); background: var(--notte); color: var(--carta); font-weight: 600; box-shadow: 0 14px 30px -14px rgb(6 41 31 / .6); } .chat-b:hover { background: var(--smeraldo); }
-  .chat-box { width: min(21rem, calc(100vw - 2rem)); background: #fff; color: var(--notte); border-radius: 20px; padding: 1.35rem; box-shadow: 0 30px 70px -24px rgb(6 41 31 / .55), 0 0 0 1px rgb(6 41 31 / .1); } .chat-box h2 { font-size: 1.5rem; letter-spacing: -.02em; } .chat-box p { margin-top: .5rem; line-height: 1.45; } .chat-box .btn { width: 100%; margin-top: 1rem; } .chat-n { font-size: .95rem; color: var(--soft); overflow-wrap: anywhere; }
+  .chat-box { width: min(21rem, calc(100vw - 2rem)); background: #fff; color: var(--notte); border-radius: 20px; padding: 1.35rem; box-shadow: 0 30px 70px -24px rgb(6 41 31 / .55), 0 0 0 1px rgb(6 41 31 / .1); } .chat-box h2 { font-size: 1.5rem; letter-spacing: -.02em; } .chat-box p { margin-top: .5rem; line-height: 1.45; } .chat-box .btn { width: 100%; margin-top: 1rem; } .chat-h { display: flex; align-items: center; justify-content: space-between; gap: .5rem; } .chat-h button { flex: none; width: 44px; height: 44px; margin: -.5rem -.6rem -.5rem 0; display: grid; place-items: center; border: 0; background: none; color: inherit; } .chat-n { font-size: .95rem; color: var(--soft); overflow-wrap: anywhere; }
   :global(html.menu-open) .chat { display: none; } @media (max-width: 760px) { .chat-b { padding: 0; width: 52px; justify-content: center; } .chat-b span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 </style>
 <script>
-  let nodo: Element | null = null;
-  document.addEventListener('astro:after-swap', () => { if (nodo) document.body.append(nodo); });
-  document.addEventListener('astro:page-load', () => {
-    const c = document.querySelector<HTMLElement>('.chat'); if (!c) return;
-    // Nella demo sul telefono il posto in basso serve ai comandi; con la chat aperta c'è già il suo pulsante
-    const cima = () => { if (c.isConnected) c.classList.toggle('via', scrollY < innerHeight * .45 && document.body.offsetHeight > innerHeight * 1.8 && c.querySelector<HTMLElement>('.chat-box')!.hidden); else removeEventListener('scroll', cima); };
-    addEventListener('scroll', cima, { passive: true }); cima();
-    c.hidden = !!nodo || (!!document.querySelector('.dive') && innerWidth < 900);
-    const b = c.querySelector<HTMLButtonElement>('.chat-b')!, box = c.querySelector<HTMLElement>('.chat-box')!, go = c.querySelector<HTMLButtonElement>('[data-chat-apri]')!, n = c.querySelector<HTMLElement>('[data-chat-n]')!;
-    const apri = (v: boolean) => { box.hidden = !v; b.setAttribute('aria-expanded', String(v)); b.querySelector('span')!.textContent = v ? b.dataset.si! : b.dataset.no!; };
-    b.addEventListener('click', () => { apri(box.hidden); if (!box.hidden) go.focus({ preventScroll: true }); });
-    c.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !box.hidden) { apri(false); b.focus(); } });
-    go.addEventListener('click', () => {
-      if (!c.dataset.chat) { n.textContent = n.dataset.prova!; return; }
-      const w = window as any; go.disabled = true; w.$crisp = []; w.CRISP_WEBSITE_ID = c.dataset.chat; w.CRISP_RUNTIME_CONFIG = { locale: document.documentElement.lang };
-      w.$crisp.push(['on', 'session:loaded', () => { nodo = document.getElementById('crisp-chatbox') || document.querySelector('.crisp-client'); c.hidden = true; w.$crisp.push(['do', 'chat:open']); }]);
-      const s = document.createElement('script'); s.async = true; s.src = 'https://client.crisp.chat/l.js'; s.onerror = () => { go.disabled = false; n.textContent = n.dataset.no!; }; document.head.append(s);
-    });
-  });
+  const w = window as any; let stato: 'no' | 'carica' | 'si' = 'no';
+  const riquadro = () => document.querySelector<HTMLElement>('.chat');
+  // Nella demo sul telefono il posto in basso serve ai comandi
+  const stretto = () => !!document.querySelector('.dive') && innerWidth < 900;
+  const mostra = (v: boolean, testo?: string) => { const c = riquadro(); if (!c) return; const box = c.querySelector<HTMLElement>('.chat-box')!, n = c.querySelector<HTMLElement>('[data-chat-n]')!; if (testo) n.textContent = n.dataset[testo]!; box.hidden = !v; c.querySelector<HTMLElement>('.chat-b')!.hidden = v; c.hidden = false; sistema(); if (v) box.focus({ preventScroll: true }); };
+  const sistema = () => { const c = riquadro(); if (!c) return; const box = c.querySelector<HTMLElement>('.chat-box')!; c.hidden = box.hidden && (stato === 'si' || stretto()); c.classList.toggle('via', box.hidden && scrollY < innerHeight * .45 && document.body.offsetHeight > innerHeight * 1.8); };
+  const apriCrisp = () => { w.$crisp.push(['do', 'chat:show']); w.$crisp.push(['do', 'chat:open']); };
+  function carica(apri: boolean) {
+    const c = riquadro()!; stato = 'carica'; w.$crisp = []; w.CRISP_WEBSITE_ID = c.dataset.chat; w.CRISP_RUNTIME_CONFIG = { locale: document.documentElement.lang };
+    const male = () => { if (stato !== 'carica') return; stato = 'no'; if (apri) mostra(true, 'no'); }, t = setTimeout(male, 15000);
+    w.$crisp.push(['on', 'session:loaded', () => { clearTimeout(t); stato = 'si'; mostra(false); if (apri) apriCrisp(); else if (stretto()) w.$crisp.push(['do', 'chat:hide']); }]);
+    w.$crisp.push(['on', 'chat:closed', () => { if (stretto()) w.$crisp.push(['do', 'chat:hide']); }]);
+    const s = document.createElement('script'); s.async = true; s.src = 'https://client.crisp.chat/l.js'; s.onerror = () => { clearTimeout(t); s.remove(); male(); }; document.head.append(s);
+  }
+  const parla = () => { const c = riquadro()!; if (c.dataset.prova) return mostra(true, 'provano'); if (stato === 'si') return apriCrisp(); mostra(true, 'apro'); if (stato === 'no') carica(true); };
+  document.addEventListener('click', (e) => {
+    const x = e.target as Element, a = x.closest?.('a'), c = riquadro(); if (!c || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (x.closest('[data-chat-via]')) return mostra(false);
+    if (!x.closest('.chat-b') && !(a && /\/contatti\/(index\.html)?$/.test(a.pathname) && a.origin === location.origin)) return;
+    e.preventDefault(); e.stopPropagation(); if (document.documentElement.classList.contains('menu-open')) document.querySelector<HTMLElement>('.menu-btn')?.click(); parla();
+  }, true);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && riquadro()?.querySelector<HTMLElement>('.chat-box')?.hidden === false) mostra(false); });
+  addEventListener('scroll', sistema, { passive: true });
+  // Con la chat accesa le pagine si cambiano in modo normale: così la chat non perde i suoi pezzi
+  document.addEventListener('astro:before-preparation', (e) => { if (stato !== 'no') e.preventDefault(); });
+  document.addEventListener('astro:page-load', () => { sistema(); const c = riquadro(); if (c && !c.dataset.prova && stato === 'no' && /crisp-client(\/|%2F)session/i.test(document.cookie)) carica(false); });
 </script>

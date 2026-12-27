@@ -1,5 +1,6 @@
 ---
 // Il modulo prepara un'email: non invia niente da solo
+import { CHAT } from '../data/chat.mjs';
 const { titolo, testo, domanda, voci, messaggio, tema } = Astro.props;
 ---
   <section class="tone ct" data-scene="contatti" data-tone="abete">
@@ -7,6 +8,7 @@ const { titolo, testo, domanda, voci, messaggio, tema } = Astro.props;
       <div class="ct-l">
         <h1>{titolo}</h1>
         <p class="lead">{testo}</p>
+        {CHAT && <a class="btn ct-ch" href="/contatti/">Parla con il founder</a>}
         <address>
           <a class="mail" href="mailto:general@sifttechnology.com">general@sifttechnology.com</a>
           <p>Via Duca degli Abruzzi 5, 35122 Padova</p>
@@ -44,6 +46,7 @@ const { titolo, testo, domanda, voci, messaggio, tema } = Astro.props;
   });
 </script>
 <style>
+  .ct-ch { margin-top: 1.75rem; }
   .ct { min-height: 100svh; display: flex; align-items: center; padding-block: clamp(7.5rem, 15vh, 9rem) clamp(4rem, 10vh, 6rem); } .ct-in { width: 100%; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 3rem 7vw; align-items: center; }
   h1 { font-size: clamp(2.6rem, 5.6vw, 5.8rem); line-height: .98; letter-spacing: -.04em; font-weight: 590; max-width: 7em; } .lead { margin-top: 1.4rem; }
   address { font-style: normal; margin-top: clamp(2rem, 6vh, 3.5rem); color: var(--soft); line-height: 1.9; } address .mail { font-size: var(--t-3); font-weight: 600; color: var(--carta); overflow-wrap: anywhere; } address a:hover { color: var(--menta); }

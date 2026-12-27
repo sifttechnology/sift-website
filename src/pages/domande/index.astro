@@ -30,7 +30,7 @@ const gruppi = [
       <ol>{passi.map(([t, d]) => <li><b>{t}</b><p>{d}</p></li>)}</ol>
       <h2>Domande frequenti</h2>
       <div class="gr">{gruppi.map(([g, l]) => <div><h3>{g}</h3>{l.map(([q, a]) => <details><summary>{q}</summary><p set:html={a} /></details>)}</div>)}</div>
-      <div class="actions"><a class="btn" href="/dive-in/">Prova i prodotti</a><a class="btn btn-line" href="/contatti/">Parla con noi</a></div>
+      <div class="actions"><a class="btn" href="/dive-in/">Prova i prodotti</a><a class="btn btn-line" href="/contatti/">Parla con il founder</a></div>
     </div>
   </section>
 </Base>

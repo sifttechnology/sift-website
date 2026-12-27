@@ -67,7 +67,7 @@ export default function DiveIn() {
           {[['argus', 'Argus', 'Trova le aziende'], ['lynx', 'Lynx', 'Leggile a fondo']].map(([k, t, d]) => <button type="button" role="tab" key={k} id={`dv-${k}`} aria-controls={`dvp-${k}`} aria-selected={s.app === k} onClick={() => pick(k)} onPointerEnter={k === 'lynx' ? load : undefined} onKeyDown={(e) => { if (/Arrow(Left|Right)/.test(e.key)) { const o = k === 'argus' ? 'lynx' : 'argus'; pick(o); document.getElementById(`dv-${o}`)?.focus(); } }}><img src={`${import.meta.env.BASE_URL}${k}-logo.webp`} width="40" height="40" decoding="async" alt="" /><span><b>{t}</b>{d}</span></button>)}
         </div>
         <div class="dv-guide">
-          <p aria-live="polite">{next ? <><span class="pre">Prova così: </span><b>{next[1].toLowerCase()}</b></> : other ? <>Fatto. <button type="button" class="dv-go" onClick={() => swap(otherApp)}>Ora prova {otherApp === 'lynx' ? 'Lynx' : 'Argus'}</button></> : <>Hai provato tutto. <a href={`${import.meta.env.BASE_URL}contatti/`}>Parla con noi</a></>}</p>
+          <p aria-live="polite">{next ? <><span class="pre">Prova così: </span><b>{next[1].toLowerCase()}</b></> : other ? <>Fatto. <button type="button" class="dv-go" onClick={() => swap(otherApp)}>Ora prova {otherApp === 'lynx' ? 'Lynx' : 'Argus'}</button></> : <>Hai provato tutto. <a href={`${import.meta.env.BASE_URL}contatti/`}>Parla con il founder</a></>}</p>
           <span class="dv-n" aria-hidden="true">{n} di {list.length}</span>
           <ol>{list.map(([id, t]) => <li key={id} class={done[s.app][id] ? 'ok' : ''}>{done[s.app][id] && <Icon n="check" s={16} />}<span>{t}</span>{done[s.app][id] && <span class="sr">, fatto</span>}</li>)}</ol>
           <span class="sr">{n} di {list.length} passi fatti</span>

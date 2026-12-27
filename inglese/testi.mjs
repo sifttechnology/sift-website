@@ -1,12 +1,12 @@
 // Testi inglesi, file per file: [italiano come sta nel sorgente, inglese]. Se cambi un testo in src, aggiorna qui la coppia.
 export const CITTA = { Stoccarda: 'Stuttgart', Lione: 'Lyon', Zurigo: 'Zurich', Padova: 'Padua', Colonia: 'Cologne', Basilea: 'Basel', Lilla: 'Lille', Losanna: 'Lausanne', Torino: 'Turin' };
-const PROVA = ['>Prova i prodotti<', '>Try the products<'], PARLA = ['>Parla con noi<', '>Talk to us<'];
+const PROVA = ['>Prova i prodotti<', '>Try the products<'], PARLA = ['>Parla con il founder<', '>Talk to the founder<'];
 
 export const TESTI = {
   'layouts/Base.astro': [
-    ["'Contatti'", "'Contact'"], ['Vai al contenuto', 'Skip to content'], ['SIFT, pagina iniziale', 'SIFT, home page'], ['aria-label="Principale"', 'aria-label="Main"'],
+    ["'Parla con il founder'", "'Talk to the founder'"], ['Vai al contenuto', 'Skip to content'], ['SIFT, pagina iniziale', 'SIFT, home page'], ['aria-label="Principale"', 'aria-label="Main"'],
     ['Informazioni ufficiali e affidabili sulle aziende, per le tue scelte strategiche e commerciali.', 'Official, reliable information on companies, for your strategic and commercial decisions.'],
-    ['<h2>Prodotti</h2>', '<h2>Products</h2>'], ['Dive in, la demo', 'Dive in, the demo'], ['<h2>Contatti</h2>', '<h2>Contact</h2>'], ['>Scrivici<', '>Write to us<'],
+    ['<h2>Prodotti</h2>', '<h2>Products</h2>'], ['Dive in, la demo', 'Dive in, the demo'], ['<h2>Contatti</h2>', '<h2>Contact</h2>'], PARLA,
     ['<h2>Informazioni</h2>', '<h2>Information</h2>'], ['Domande frequenti', 'FAQ'], ['>Cookie</a>', '>Cookies</a>'], ['35122 Padova (PD)', '35122 Padua (PD), Italy'],
     ['Preferenze cookie', 'Cookie preferences'],
     ['Usiamo Google Analytics per capire quali pagine servono e quali no, solo se lo accetti. Senza, il sito funziona uguale.', 'We use Google Analytics to see which pages are useful and which are not, only if you accept it. Without it, the site works just the same.'],
@@ -43,8 +43,8 @@ export const TESTI = {
     ['`Fatturato: ${', '`Revenue: ${'], ['${r.v} milioni`', '${r.v} million`'], [".replace('.', ',')", ''], ['Fatturato in milioni di euro', 'Revenue in millions of euros'], ['<h4>Cosa è cambiato</h4>', '<h4>What has changed</h4>'], [': da {d.cambi[2].da} a {', ': from {d.cambi[2].da} to {'], ['Dossier di Lynx ricreato con un’azienda inventata.', 'Lynx dossier recreated with an invented company.'],
   ],
   'components/Chat.astro': [
-    ['<h2>Scrivici</h2>', '<h2>Write to us</h2>'], ['Ti rispondiamo entro un giorno lavorativo. Lascia la tua email, così la risposta ti arriva anche se chiudi la pagina.', 'We reply within one working day. Leave your email, so the answer reaches you even if you close the page.'], ['>Apri la chat<', '>Open the chat<'], ['Nell’anteprima la chat è spenta: si accende quando c’è l’account.', 'In the preview the chat is off: it goes live once the account exists.'],
-    ['La chat non si è aperta. Scrivici a', 'The chat didn’t open. Write to'], ['La chat è un servizio di Crisp: si carica solo se la apri. Preferisci l’email?', 'The chat is a Crisp service: it only loads if you open it. Prefer email?'], ['data-si="Chiudi" data-no="Scrivici"', 'data-si="Close" data-no="Write to us"'], ['<span>Scrivici</span>', '<span>Write to us</span>'],
+    PARLA, ['aria-label="Chiudi"', 'aria-label="Close"'], ['Apro la chat…', 'Opening the chat…'], ['La chat non si è aperta. Scrivici per email: rispondiamo entro un giorno lavorativo.', 'The chat didn’t open. Write to us by email: we reply within one working day.'],
+    ['Nell’anteprima la chat resta spenta. Si apre sul sito online.', 'The chat stays off in the preview. It opens on the live site.'], ['La chat è un servizio di Crisp e si carica solo se la apri.', 'The chat is a Crisp service and only loads if you open it.'], ['Preferisci l’email?', 'Prefer email?'],
   ],
   'components/Fonti.astro': [
     ['Registro imprese', 'Business register'], ['Bilancio depositato il 30 settembre 2026', 'Accounts filed on 30 September 2026'], ['Ricavi delle vendite: 32.140.000 €', 'Sales revenue: €32,140,000'],
@@ -69,6 +69,7 @@ export const TESTI = {
     ['Il 17% della settimana lavorativa (', '17% of the working week ('], ['</a>), cioè circa 7 ore. Il calcolo è nostro: persone × ore × 42,5 settimane. Per la ricerca contiamo 9 di quei 17 punti.', '</a>), or about 7 hours. The calculation is ours: people × hours × 42.5 weeks. For research we count 9 of those 17 points.'],
   ],
   'components/Modulo.astro': [
+    PARLA,
     ['35122 Padova', '35122 Padua, Italy'], ['>Nome<', '>Name<'], ['>Azienda<', '>Company<'], ['Scrivi il tuo nome', 'Enter your name'], ['Scrivi il nome della tua azienda', 'Enter your company name'], ['facoltativo', 'optional'], ['Scrivi l’email', 'Write the email'],
     ['Si apre la tua posta con il messaggio già pronto.', 'Your mail app opens with the message already written.'], ["'Copia il messaggio'", "'Copy the message'"], ['hidden>Copia il messaggio', 'hidden>Copy the message'],
     ['Ciao, sono ${nome.value.trim()} di ${az.value.trim()}.', 'Hello, I’m ${nome.value.trim()} from ${az.value.trim()}.'], ['La posta non si è aperta? Copia il messaggio e invialo a general@sifttechnology.com.', 'Your mail app didn’t open? Copy the message and send it to general@sifttechnology.com.'],
@@ -106,6 +107,7 @@ export const TESTI = {
     ['Controlla il file (facoltativo)', 'Check the file (optional)'], ['Confronta lo SHA-256 del file scaricato con questo valore.', 'Compare the SHA-256 of the file you downloaded with this value.'], ['Serve una mano? Scrivi a', 'Need a hand? Write to'],
   ],
   'layouts/Legale.astro': [['<div class="txt" set:html={html} />', '<p class="lead">This page is available in Italian only. For any question, write to <a href="mailto:general@sifttechnology.com">general@sifttechnology.com</a>.</p><div class="txt" lang="it" set:html={html} />'], ['.txt { max-width: 44rem;', '.lead { margin-top: 1.5rem; } .txt { max-width: 44rem;']],
+  'pages/cookie/index.astro': [['Quali cookie usa il sito di SIFT, quando si attivano e come cambiare la tua scelta.', 'Which cookies the SIFT website uses, when they are switched on and how to change your choice.']],
   'pages/privacy/index.astro': [['Informativa privacy | SIFT', 'Privacy notice | SIFT'], ['Come SIFT Technology S.r.l. tratta i dati personali.', 'How SIFT Technology S.r.l. handles personal data.'], ['Informativa sul trattamento dei dati personali', 'Privacy notice']],
   'pages/dive-in/index.astro': [
     ['Dive in: prova Argus e Lynx | SIFT', 'Dive in: try Argus and Lynx | SIFT'], ['Prova Argus e Lynx nel browser con dati inventati: scrivi una ricerca, apri un dossier, controlla le fonti. Senza registrazione.', 'Try Argus and Lynx in your browser with invented data: write a search, open a dossier, check the sources. No sign-up.'],

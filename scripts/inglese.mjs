@@ -13,7 +13,7 @@ for (const [f, coppie] of Object.entries(TESTI)) {
   writeFileSync(`${DST}/${f}`, s);
 }
 if (manca.length) { console.error('Testi italiani cambiati, da aggiornare in inglese/testi.mjs:\n' + manca.join('\n')); process.exit(1); }
-cpSync('inglese/demo', `${DST}/demo`, { recursive: true });
+cpSync('inglese/demo', `${DST}/demo`, { recursive: true }); cpSync('inglese/data', `${DST}/data`, { recursive: true });
 const g = JSON.parse(readFileSync(`${DST}/data/geo.json`, 'utf8'));
 for (const [i, e] of Object.entries(CITTA)) { g.cities[e] = g.cities[i]; g.ll[e] = g.ll[i]; }
 writeFileSync(`${DST}/data/geo.json`, JSON.stringify(g));

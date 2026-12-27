@@ -13,7 +13,7 @@ const anteprima = !!process.env.SITO_BASE;
 const inglese = process.env.SITO_LINGUA === 'en';
 const radice = inglese ? base.replace(/en\/$/, '') : base;
 const versione = (en) => new URL(`${radice}${en ? 'en/' : ''}${path.slice(1)}`, Astro.site).href;
-const links = [['/argus/', 'Argus'], ['/lynx/', 'Lynx'], ['/contatti/', 'Contatti']];
+const links = [['/argus/', 'Argus'], ['/lynx/', 'Lynx'], ['/contatti/', 'Parla con il founder']];
 const url = new URL(Astro.url.pathname, Astro.site);
 ---
 <!doctype html>
@@ -76,7 +76,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
               </div>
               <div>
                 <h2>Contatti</h2>
-                <ul><li><a href="/contatti/">Scrivici</a></li><li><a href="mailto:general@sifttechnology.com">general@sifttechnology.com</a></li><li><a href="https://www.linkedin.com/company/sift-aicompany/" target="_blank" rel="noopener">LinkedIn</a></li></ul>
+                <ul><li><a href="/contatti/">Parla con il founder</a></li><li><a href="mailto:general@sifttechnology.com">general@sifttechnology.com</a></li><li><a href="https://www.linkedin.com/company/sift-aicompany/" target="_blank" rel="noopener">LinkedIn</a></li></ul>
               </div>
               <div>
                 <h2>Informazioni</h2>
