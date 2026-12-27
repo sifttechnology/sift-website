@@ -1,7 +1,6 @@
 import { Suspense, lazy } from 'preact/compat';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Icon } from './Icon.jsx';
-import { ART } from './art.js';
 import { bring, flow, frameTop, getY, setY, toTop } from './flow.js';
 import { SCENARIOS, ORDER, PARTS, score, matchScenario, prove } from './argus-data.js';
 import { scarica } from './pdf.js';
@@ -14,6 +13,8 @@ const stato = (c, off) => (!c.ko || off[c.ko] ? 'si' : c.alt ? 'alt' : 'conf');
 const SEZ = [['breve', 'In breve'], ['cerca', 'Che cosa è stato cercato'], ['conf', 'Le aziende a confronto'], ['una', 'Una pagina per azienda']];
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+const IC = { clienti: 'gente', fornitori: 'scatola', concorrenti: 'mira', distributori: 'camion' };
+const TINTE = [['#4a8fcf', '#d9effd'], ['#ad7f24', '#f9ecd3'], ['#7a9a45', '#edf2e2'], ['#8d7bc9', '#eeeaf8'], ['#1d9a97', '#dff2f1']];
 const NOMI = { si: 'Adatta', conf: 'Da confermare', alt: 'Alternativa' };
 function Status({ st }) { return <span class={`ax-tag ${{ si: 'ok', conf: 'warn', alt: 'alt' }[st]}`}>{NOMI[st]}</span>; }
 function Vote({ c, votes, vote, big }) {
@@ -115,16 +116,16 @@ export default function ArgusApp({ start, onTask = () => {}, onDeep = () => {}, 
     if (vedi('cerca')) b.push({ h: 'Che cosa è stato cercato' }, { p: `“${asked}”` }, { kv: sc.params.filter((p) => !off[p[3]]).map((p) => [p[0], p[1]]) }, { h3: 'Quanto pesa ogni ambito' }, { kv: PARTS.map(([l], i) => [l, `${weights[i]} su 100`]) });
     if (vedi('conf')) b.push({ h: 'Le aziende a confronto' }, { tab: { capo: ['Azienda', 'Sede', 'Fatturato', 'Stato', 'Affinità'], col: [0.27, 0.22, 0.22, 0.17, 0.12], dati: tenute.map((c) => [c.name, `${c.city}, ${c.land}`, c.rev, NOMI[c.st], String(c.s)]) } });
     if (vedi('una')) for (const c of tenute) b.push({ pag: true, h: c.name }, { p: c.profile, big: true }, { kv: [['Affinità con la ricerca', `${c.s} su 100`], ['Stato', NOMI[c.st]], ['Sede', `${c.city}, ${c.region}`], ['Fatturato', c.rev], ['Dipendenti', c.emp], ['Prodotti', c.prod]] }, { h3: 'Come proporsi' }, { p: c.angle }, { h3: 'Le prove, criterio per criterio' }, { li: prove(sc, c).filter((x) => !off[x.id]).map((x) => (x.ok ? `${x.k}: ${x.v}. “${x.t}” (${x.src}, ${x.when})` : `${x.k}: ${x.v}. Da confermare: ${x.t}`)) }, ...(c.signals.length ? [{ h3: 'Segnali' }, { li: c.signals.map((x) => `${x.d}: ${x.t} (${x.src})`) }] : []));
-    try { await scarica({ file: 'SIFT-Argus-report-di-esempio.pdf', marca: 'Argus', tema: { scuro: '#085141', vivo: '#6febbd', tenue: '#cdeee2', punto: '#047c63', barra: '#bfe0d5', chiaro: '#e2f5f1' }, titolo: sc.title, sotto: asked, meta: [`${tenute.length} aziende in lista`, 'Report di esempio, dalla demo'], blocchi: b, nota: 'Esempio dalla demo di SIFT: aziende, numeri e fonti sono inventati.', pagina: (i, n) => `Pagina ${i} di ${n}` }); say('PDF scaricato'); } catch { say('Il PDF non è partito. Riprova.'); }
+    try { await scarica({ file: 'SIFT-Argus-report-di-esempio.pdf', marca: 'Argus', tema: { punto: '#0a5d46', barra: '#a9c5bc' }, titolo: sc.title, sotto: asked, meta: [`${tenute.length} aziende in lista`, 'Report di esempio, dalla demo'], blocchi: b, nota: 'Esempio dalla demo di SIFT: aziende, numeri e fonti sono inventati.', pagina: (i, n) => `Pagina ${i} di ${n}` }); say('PDF scaricato'); } catch { say('Il PDF non è partito. Riprova.'); }
     setBusy(false);
   }
 
   return (
     <div class="ax">
       <nav class="ax-side" aria-label="Argus">
-        <img src={`${import.meta.env.BASE_URL}argus-logo.webp`} width="30" height="30" alt="Argus" />
+        <img src={`${import.meta.env.BASE_URL}argus-logo.webp`} width="28" height="28" alt="" /><strong class="ax-marca">ARGUS <i>by sift</i></strong>
         <div>
-          <button type="button" class="new" aria-label="Nuova ricerca" title="Nuova ricerca" aria-current={view.n === 'home' ? 'page' : undefined} onClick={() => { setText(''); go({ n: 'home' }); }}><Icon n="plus" /><span class="lb">Nuova</span></button>
+          <button type="button" class="new" aria-label="Nuova ricerca" title="Nuova ricerca" aria-current={view.n === 'home' ? 'page' : undefined} onClick={() => { setText(''); go({ n: 'home' }); }}><Icon n="plus" s={18} /><span class="lb">Nuova<span class="gr"> ricerca</span></span></button>
           <button type="button" aria-label="Le tue ricerche" title="Le tue ricerche" aria-current={view.n === 'past' ? 'page' : undefined} onClick={() => go({ n: 'past' })}><Icon n="search" /><span class="lb">Ricerche</span></button>
           <button type="button" aria-label="Report" title="Report" aria-current={view.n === 'report' ? 'page' : undefined} onClick={report}><Icon n="doc" /><span class="lb">Report</span></button>
         </div>
@@ -139,9 +140,8 @@ export default function ArgusApp({ start, onTask = () => {}, onDeep = () => {}, 
               <textarea id="ax-q" ref={field} rows={3} value={text} onInput={(e) => setText(e.currentTarget.value)} enterkeyhint="search" onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.currentTarget.blur(); submit(e); } }} placeholder="Per esempio: produttori di imballaggi compostabili nel Nord Italia, con fatturato tra 2 e 10 milioni…" />
               <div class="ax-row end"><span class="ax-demo">Questa demo usa quattro ricerche già pronte: ti mostriamo la più vicina alla tua.</span><button class="ax-btn" disabled={!text.trim()}>Invia <Icon n="send" s={18} /></button></div>
             </form>
-            <h3>Oppure parti da qui</h3>
-            <div class="ax-starts">
-              {ORDER.map((k) => <button type="button" key={k} onClick={() => { setText(SCENARIOS[k].query); if (flow()) run(k, SCENARIOS[k].query, true); else field.current?.focus({ preventScroll: true }); }}><span class="ax-art" dangerouslySetInnerHTML={{ __html: ART[k] }} /><b>{SCENARIOS[k].label}</b><span>{SCENARIOS[k].hint}</span></button>)}
+            <div class="ax-starts" role="group" aria-label="Oppure parti da qui">
+              {ORDER.map((k) => <button type="button" key={k} title={SCENARIOS[k].hint} onClick={() => { setText(SCENARIOS[k].query); if (flow()) run(k, SCENARIOS[k].query, true); else field.current?.focus({ preventScroll: true }); }}><Icon n={IC[k]} s={18} /><b>{SCENARIOS[k].label}</b></button>)}
             </div>
           </div>
         )}
@@ -151,21 +151,23 @@ export default function ArgusApp({ start, onTask = () => {}, onDeep = () => {}, 
             <header class="ax-top"><button type="button" class="ax-ic" aria-label="Torna all’inizio" onClick={() => go({ n: 'home' })}><Icon n="back" /></button><h2>{sc.title}</h2>{step >= 5 && <button type="button" class="ax-btn line" onClick={report}><Icon n="doc" s={18} /> Report</button>}</header>
             <div class="ax-chat">
               <p class="ax-me">{asked}</p>
-              <div class="ax-say"><b>Argus</b>
+              <div class="ax-say ax-card"><p class="ax-capo"><i class="pt0" />Profilo pronto</p>
                 {near && <p class="ax-note">Questa demo usa ricerche già pronte: ti mostro la più vicina alla tua.</p>}
                 <blockquote>Ho capito così: {sc.got}</blockquote>
                 <button type="button" class="ax-text" aria-expanded={params} onClick={() => setParams(!params)}><Icon n="sliders" s={18} /> {params ? 'Chiudi i criteri' : 'Correggi criteri e pesi'}</button>
                 {params && <div class="ax-edit">
                   <dl class="ax-params">{sc.params.map(([k, v, o, id]) => <div key={k} class={off[id] ? 'off' : ''}><dt>{k}</dt><dd>{v}</dd><span>{off[id] ? 'tolto da te' : o === 'tu' ? 'detto da te' : 'dedotto da Argus'}</span>{id && id !== 'settore' ? <button type="button" class="ax-text" aria-label={`${off[id] ? 'Rimetti' : 'Togli'}: ${k}, ${v}`} onClick={() => togli(id)}>{off[id] ? 'Rimetti' : 'Togli'}</button> : <i />}</div>)}</dl>
                   <h3>Quanto pesa ogni ambito</h3>
-                  <div class="ax-pesi">{PARTS.map(([l], i) => <label key={l}><span>{l}</span><input type="range" min="0" max="100" step="5" value={weights[i]} style={{ '--v': weights[i] / 100 }} onInput={(e) => pesa(i, +e.currentTarget.value)} /><b>{weights[i]}</b></label>)}</div>
+                  <div class="ax-pesi">{PARTS.map(([l], i) => <label key={l} style={{ '--v': weights[i] / 100, '--t': TINTE[i][0], '--f': TINTE[i][1] }}><span class="cor"><input type="range" min="0" max="100" step="5" value={weights[i]} aria-label={l} onInput={(e) => pesa(i, +e.currentTarget.value)} /></span><span>{l}</span><b>{weights[i]}</b></label>)}</div>
+                  <div class="ax-mix" aria-hidden="true">{weights.map((w, i) => <i key={i} style={{ flexGrow: w, background: TINTE[i][0] }} />)}</div>
                   {mosso && <button type="button" class="ax-text" onClick={() => setWeights(BASE)}>Rimetti i pesi di partenza</button>}
                 </div>}
               </div>
               {step < 5 ? (
                 <ol class="ax-steps" aria-live="polite">{steps.slice(0, step + 1).map((t, i) => <li key={t} class={i < step ? 'done' : 'now'}>{i < step ? <Icon n="check" s={16} /> : <i />}{t}</li>)}</ol>
               ) : (
-                <div class="ax-say res" ref={found}><b>Argus</b>
+                <div class="ax-say res ax-card" ref={found}><p class="ax-capo"><i class="pt0" />Risultati<span class="sp" /><span>{pool.length} aziende</span></p>
+                  <dl class="ax-stati">{[['Adatte', adatte], ['Da confermare', ranked.filter((c) => c.st === 'conf').length], ['Alternative', ranked.filter((c) => c.st === 'alt').length]].map(([k, n]) => <div key={k}><dt>{k}</dt><dd>{n}</dd></div>)}</dl>
                   <p>Ho trovato {pool.length} aziende: {adatte} adatte alla richiesta. Per le altre ti scrivo che cosa resta da confermare.</p>
                   <div class="ax-seg" role="group" aria-label="Come vedere le aziende"><button type="button" aria-pressed={!mappa} onClick={() => setMappa(false)}>Elenco</button><button type="button" aria-pressed={mappa} onClick={() => setMappa(true)}>Mappa</button></div>
                   {mappa && <Suspense fallback={<p class="ax-wait" role="status">Apro la mappa</p>}><EuroMap key={pool.length} items={pool} open={(id) => open(pool.find((c) => c.id === id))} /></Suspense>}
@@ -174,7 +176,7 @@ export default function ArgusApp({ start, onTask = () => {}, onDeep = () => {}, 
                       <li key={c.id} data-id={c.id} data-v={votes[c.id] || 0}>
                         <button type="button" class="ax-open" onClick={() => open(c)} aria-label={`Apri la scheda di ${c.name}`}>
                           <span class="pos">{String(i + 1).padStart(2, '0')}</span>
-                          <span class="who"><span><b>{c.name}</b> <i>{c.city}, {c.land}</i></span><span class="why"><Status st={c.st} /><em>{c.why}</em></span></span>
+                          <span class="who"><span><b>{c.name}</b> <i>{c.city}, {c.land}</i></span><span class="why"><Status st={c.st} /><em>«{prove(sc, c)[0].ok ? prove(sc, c)[0].t.replace(/\.$/, '') : c.why}»</em></span></span>
                           <span class="pt" title={`Affinità ${c.s} su 100`}><b>{c.s}</b><s style={{ '--s': c.s / 100 }} /></span>
                         </button>
                         <Vote c={c} votes={votes} vote={vote} />
@@ -194,7 +196,7 @@ export default function ArgusApp({ start, onTask = () => {}, onDeep = () => {}, 
                   </ul></div>}
                 </div>
               )}
-              {notes.map((m, i) => <div key={i}><p class="ax-me">{m.q}</p><div class="ax-say"><b>Argus</b><p>{m.a}</p>{m.link && <button type="button" class="ax-text link" onClick={toList}><Icon n="up" s={18} /> Vai alla lista</button>}</div></div>)}
+              {notes.map((m, i) => <div key={i}><p class="ax-me">{m.q}</p><div class="ax-say ax-card"><p>{m.a}</p>{m.link && <button type="button" class="ax-text link" onClick={toList}><Icon n="up" s={18} /> Vai alla lista</button>}</div></div>)}
               <div ref={end} />
             </div>
             {step >= 5 && (
@@ -208,24 +210,19 @@ export default function ArgusApp({ start, onTask = () => {}, onDeep = () => {}, 
 
         {cur && (
           <article class="ax-co">
-            <header>
-              <div class="ax-row tit"><button type="button" class="ax-ic" aria-label="Torna alla lista" onClick={toRun}><Icon n="back" /></button><h2>{cur.name}</h2></div>
-              <p>{cur.angle}</p>
-              <div class="ax-row act"><button type="button" class="ax-ic" disabled={at === 0} aria-label="Azienda precedente" onClick={() => open(ranked[at - 1])}><Icon n="up" /></button><button type="button" class="ax-ic" disabled={at === ranked.length - 1} aria-label="Azienda successiva" onClick={() => open(ranked[at + 1])}><Icon n="down" /></button><span class="ax-at">{at + 1} di {ranked.length}</span><Vote c={cur} votes={votes} vote={vote} big /></div>
-            </header>
+            <header class="ax-row tit"><button type="button" class="ax-ic" aria-label="Torna alla lista" onClick={toRun}><Icon n="back" /></button><h2>{cur.name}</h2><span class="ax-row act"><button type="button" class="ax-ic" disabled={at === 0} aria-label="Azienda precedente" onClick={() => open(ranked[at - 1])}><Icon n="up" /></button><button type="button" class="ax-ic" disabled={at === ranked.length - 1} aria-label="Azienda successiva" onClick={() => open(ranked[at + 1])}><Icon n="down" /></button></span><Vote c={cur} votes={votes} vote={vote} big /></header>
             <div class="ax-cols">
-              <div>
-                <p class="ax-meta"><Status st={cur.st} /> {cur.city}, {cur.region} <span class="ax-url">{cur.site}</span></p>
+              <div class="ax-card"><p class="ax-capo"><i class="pt0" />Scheda<span class="sp" /><span class="ax-at">{at + 1} di {ranked.length}</span></p>
+                <p class="ax-esito"><Status st={cur.st} /> <b>{provati(cur)[0]} criteri provati su {provati(cur)[1]}</b></p>
                 <h3>Perché è in lista</h3><p>{cur.why}</p>
-                <h3>Profilo dell’azienda</h3><p>{cur.profile}</p>
+                <ul class="ax-prove">{prove(sc, cur).filter((x) => !off[x.id]).map((x) => <li key={x.id} class={x.ok ? '' : 'no'}><b>{x.k}: {x.v}</b>{x.ok ? <><q>{x.t}</q><small>{x.src}, {x.when}</small></> : <p>Da confermare: {x.t}</p>}</li>)}</ul>
+                <h3>Come proporsi</h3><p>{cur.angle}</p>
+                <h3>Profilo dell’azienda</h3><p>{cur.profile} <span class="ax-url">{cur.site}</span></p>
                 <dl class="ax-facts">{[['Settore', cur.sector], ['Sede', `${cur.city}, ${cur.region}`], ['Dipendenti', cur.emp], ['Fatturato', cur.rev], ['Fondata', cur.year], ['Modello di business', cur.model]].map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
                 <p><b>Prodotti e servizi:</b> {cur.prod}</p>
                 <p><b>Esigenza probabile:</b> {cur.need}</p>
                 <h3>Segnali</h3>
                 {cur.signals.length ? <ul class="ax-sig">{cur.signals.map((x) => <li key={x.t}><time>{x.d}</time><span>{x.t}<small>Fonte: {x.src}</small></span></li>)}</ul> : <p>Nessun segnale negli ultimi dodici mesi.</p>}
-                <h3>Le prove, criterio per criterio</h3>
-                <p class="ax-prn">{provati(cur)[0]} criteri provati su {provati(cur)[1]}</p>
-                <ul class="ax-prove">{prove(sc, cur).filter((x) => !off[x.id]).map((x) => <li key={x.id} class={x.ok ? '' : 'no'}><Icon n={x.ok ? 'check' : 'minus'} s={18} /><div><b>{x.k}: {x.v}</b>{x.ok ? <><q>{x.t}</q><small>{x.src}, {x.when}</small></> : <p>Da confermare: {x.t}</p>}</div></li>)}</ul>
               </div>
               <aside>
                 <section><h3>Quanto è vicina</h3>
@@ -253,9 +250,9 @@ export default function ArgusApp({ start, onTask = () => {}, onDeep = () => {}, 
         {view.n === 'report' && (
           <div class="ax-page rep">
             {sc && step >= 5 ? (<>
-              <div class="ax-row"><button type="button" class="ax-ic" aria-label="Torna alla lista" onClick={toRun}><Icon n="back" /></button><span class="sp" /><button type="button" class="ax-btn" disabled={busy || !tenute.length || !SEZ.some(([id]) => vedi(id))} onClick={pdf}><Icon n="giu" s={18} /> {busy ? 'Preparo il PDF' : 'Scarica PDF'}</button></div>
-              <div class="ax-sez" role="group" aria-label="Contenuto del report"><span>Contenuto</span>{SEZ.map(([id, t]) => <button type="button" key={id} aria-pressed={vedi(id)} onClick={() => setSez((o) => ({ ...o, [id]: !vedi(id) }))}>{vedi(id) && <Icon n="check" s={16} />}{t}</button>)}</div>
-              <article class="ax-doc">
+              <div class="ax-row ax-rt"><button type="button" class="ax-ic" aria-label="Torna alla lista" onClick={toRun}><Icon n="back" /></button><h2><span>{sc.title} / </span>Report</h2><button type="button" class="ax-btn" disabled={busy || !tenute.length || !SEZ.some(([id]) => vedi(id))} onClick={pdf}><Icon n="giu" s={18} /> {busy ? 'Preparo il PDF' : 'Scarica PDF'}</button></div>
+              <div class="ax-sez" role="group" aria-label="Contenuto del report"><span>Contenuto</span>{SEZ.map(([id, t]) => <button type="button" key={id} aria-pressed={vedi(id)} onClick={() => setSez((o) => ({ ...o, [id]: !vedi(id) }))}><i class="sw" />{t}</button>)}</div>
+              <article class="ax-doc"><p class="ax-testa"><b>SIFT TECHNOLOGY</b><span>ARGUS | {sc.title}</span></p>
                 <h2>{sc.title}</h2><p class="q">“{asked}”</p>
                 {vedi('breve') && <><dl><div><dt>Aziende lette</dt><dd>{sc.read}</dd></div><div><dt>In lista</dt><dd>{tenute.length}</dd></div><div><dt>Adatte</dt><dd>{tenute.filter((c) => c.st === 'si').length}</dd></div><div><dt>Affinità media</dt><dd>{tenute.length ? Math.round(tenute.reduce((a, c) => a + c.s, 0) / tenute.length) : 0}</dd></div></dl>
                   <h3>In breve</h3>{prima && <p>La più vicina alla richiesta è {prima.name}, con affinità {prima.s}. {prima.why}</p>}</>}

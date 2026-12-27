@@ -3,12 +3,12 @@ import ArgusApp from './ArgusApp.jsx';
 import { calm, flow, frameTop } from './flow.js';
 import { vai } from '../scripts/scorri.js';
 import { Icon } from './Icon.jsx';
-import '@fontsource-variable/urbanist/wght.css';
 import '@fontsource-variable/geist/wght.css';
-import './art.css';
 import './argus.css';
 import './lynx.css';
 import './divein.css';
+import '@fontsource-variable/source-serif-4/wght.css';
+import './app-vera.css';
 
 const TASKS = {
   argus: [['cerca', 'Invia una ricerca'], ['scheda', 'Apri la scheda di un’azienda'], ['giudica', 'Scegli le preferite, scarta le altre'], ['report', 'Prepara il report']],

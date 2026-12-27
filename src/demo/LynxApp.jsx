@@ -10,12 +10,12 @@ const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const it = (v) => String(v).replace('.', ',');
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
 
-function Building() {
-  const o = 'M51 .75H46.5Q43.5.75 43.5 3.75V4Q43.5 6.75 40.5 6.75H19Q15.5 6.75 15.5 10V33.5Q15.5 36.75 12.5 36.75H6Q1.5 36.75 1.5 41V87.25Q1.5 91.25 5.5 91.25H51';
-  return <svg class="lx-bld" width="51" height="92" viewBox="0 0 51 92" aria-hidden="true"><path class="f" d={`${o}V.75Z`} /><path class="l" d={o} />{[[21, 12], [32, 12], [21, 22], [32, 22], [21, 32], [32, 32], [6, 46], [6, 57]].map(([x, y]) => <rect key={x + '-' + y} x={x} y={y} width="6" height="6" rx="1.5" />)}</svg>;
-}
+// Riga di un'azienda, come nelle liste dell'app: il quadratino prende sempre lo stesso colore
+const TINTE = ['#d5eef0', '#faedc0', '#e0f0e8', '#fbe3e6', '#e6e2f6'];
+const tinta = (c) => TINTE[[...c.id].reduce((a, x) => a + x.charCodeAt(0), 0) % TINTE.length];
+const Av = ({ c, big }) => <span class={big ? 'av big' : 'av'} style={{ background: tinta(c) }}>{c.initials}</span>;
 function Company({ c, open }) {
-  return <button type="button" class="lx-co" onClick={() => open(c.id)}><Building /><span class="av">{c.initials}</span><span class="tx"><b>{c.name}</b><span>{cap(c.sector)}</span></span></button>;
+  return <button type="button" class="lx-co" onClick={() => open(c.id)}><Av c={c} /><b>{c.name}</b><span>{c.city}, {c.land}</span><span>{cap(c.sector)}</span><Icon n="destra" s={18} /></button>;
 }
 function Folder({ l, n, open }) {
   const w = 300, h = 178, a = 102, b = 132, t = 24;
@@ -55,7 +55,7 @@ export default function LynxApp({ start, onTask = () => {}, onDeep = () => {}, b
 
   const cite = (n, e) => { const b = e?.currentTarget; srcBtn.current = b; setSrc(src === n ? null : n); onTask('fonte'); if (b && flow()) { const over = b.getBoundingClientRect().bottom - (innerHeight - 260); if (over > 0) vai(scrollY + over); } };
   const closeSrc = () => { setSrc(null); srcBtn.current?.focus?.(); };
-  const Ref = ({ n }) => <button type="button" class={src === n ? 'lx-ref on' : 'lx-ref'} aria-label={`Fonte ${n}`} onClick={(e) => cite(n, e)}>[{n}]</button>;
+  const Ref = ({ n }) => <button type="button" class={src === n ? 'lx-ref on' : 'lx-ref'} aria-label={`Fonte ${n}`} onClick={(e) => cite(n, e)}>{n}</button>;
   const rich = (t) => t.split(/(\[\d+\])/).map((p, i) => { const m = p.match(/^\[(\d+)\]$/); return m ? <Ref key={i} n={+m[1]} /> : p; });
 
   function onScroll() {
@@ -64,7 +64,7 @@ export default function LynxApp({ start, onTask = () => {}, onDeep = () => {}, b
     if (fl ? box.getBoundingClientRect().bottom < innerHeight : box.scrollTop + box.clientHeight > box.scrollHeight - 8) cur = 'fonti';
     if (cur !== chap) setChap(cur);
   }
-  const jump = (id) => { const box = body.current, s = box.querySelector(`[data-ch=${id}]`); if (flow()) return vai(scrollY + s.getBoundingClientRect().top - guideH() - 112); box.scrollTo({ top: box.scrollTop + s.getBoundingClientRect().top - box.getBoundingClientRect().top - 118, behavior: reduce() ? 'auto' : 'smooth' }); };
+  const jump = (id) => { const box = body.current, s = box.querySelector(`[data-ch=${id}]`); if (flow()) return vai(scrollY + s.getBoundingClientRect().top - guideH() - 64); box.scrollTo({ top: box.scrollTop + s.getBoundingClientRect().top - box.getBoundingClientRect().top - 62, behavior: reduce() ? 'auto' : 'smooth' }); };
   useEffect(() => { if (view.n !== 'co') return; const f = () => flow() && onScroll(); addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f); });
   useEffect(() => { const n = body.current?.querySelector('.lx-chaps'); const a = n?.querySelector('[aria-current]'); if (a) n.scrollTo({ left: a.offsetLeft - 40, behavior: reduce() ? 'auto' : 'smooth' }); }, [chap]);
 
@@ -85,7 +85,7 @@ export default function LynxApp({ start, onTask = () => {}, onDeep = () => {}, b
     : canAdd ? <button type="button" class="lx-add" onClick={add}><Icon n="plus" /> Aggiungi Reno Silos</button> : null;
 
   const hits = useMemo(() => { const f = find.toLowerCase().trim(); return f ? mine.filter((x) => `${x.name} ${x.sector} ${x.city} ${x.land}`.toLowerCase().includes(f)) : mine; }, [find, mine]);
-  const Ch = ({ id, children }) => { const i = CHAPTERS.findIndex((x) => x[0] === id), k = `${c.id}-${id}`; return <section data-ch={id} class="lx-ch"><div class="lx-ct"><h3><span>{String(i + 1).padStart(2, '0')}</span> {CHAPTERS[i][1]}</h3><button type="button" class={note[k] ? 'lx-nb si' : 'lx-nb'} aria-expanded={apri === k} aria-label={`Nota su ${CHAPTERS[i][1]}`} onClick={() => setApri(apri === k ? null : k)}><Icon n="note" s={17} /> Nota</button></div><p class="ld">{CHAPTERS[i][2]}</p>{apri === k ? <textarea class="lx-in lx-nt" rows={2} aria-label={`La tua nota su ${CHAPTERS[i][1]}`} placeholder="Scrivi una nota per te" value={note[k] || ''} onInput={(e) => setNote((o) => ({ ...o, [k]: e.currentTarget.value }))} /> : note[k] && <p class="lx-nota">{note[k]}</p>}{children}</section>; };
+  const Ch = ({ id, children }) => { const i = CHAPTERS.findIndex((x) => x[0] === id), k = `${c.id}-${id}`; return <section data-ch={id} class="lx-ch"><div class="lx-ct"><h3><span>{String(i + 1).padStart(2, '0')}</span> {CHAPTERS[i][1]}</h3><button type="button" class={note[k] ? 'lx-nb si' : 'lx-nb'} aria-expanded={apri === k} aria-label={`Nota su ${CHAPTERS[i][1]}`} onClick={() => setApri(apri === k ? null : k)}><Icon n="note" s={17} /> Nota</button></div>{apri === k ? <textarea class="lx-in lx-nt" rows={2} aria-label={`La tua nota su ${CHAPTERS[i][1]}`} placeholder="Scrivi una nota per te" value={note[k] || ''} onInput={(e) => setNote((o) => ({ ...o, [k]: e.currentTarget.value }))} /> : note[k] && <p class="lx-nota">{note[k]}</p>}{children}</section>; };
   // Domande a tutta la lista: la risposta si calcola dai dossier delle aziende
   const DL = [['conf', 'Confronta fatturato e dipendenti'], ['est', 'Chi vende di più all’estero?'], ['nov', 'Che cosa è successo da poco?']];
   const inLista = list ? mine.filter((x) => list.ids.includes(x.id)) : [];
@@ -102,7 +102,7 @@ export default function LynxApp({ start, onTask = () => {}, onDeep = () => {}, b
       dogana: [{ p: `Spedizioni in export negli ultimi dodici mesi: ${c.spedizioni.reduce((a, x) => a + x.v, 0)} [${c.dn}]` }, { barre: c.spedizioni.map((x) => [x.m, x.v]), tutte: true }, { h3: 'Quota delle vendite per paese' }, { kv: c.exp.rows.map(([k, v]) => [k, `${v}%`]) }], bilanci: [{ h3: 'Fatturato, milioni di euro' }, { barre: c.revenue.map((r) => [String(r.y), r.v, it(r.v)]) }, { h3: 'Dipendenti' }, { barre: c.staff.map((r) => [String(r.y), r.v]) }, { p: c.figures }],
       cambiato: [{ li: c.cambi.map((x) => (x.da ? `${x.d}: ${x.k}, da ${x.da} a ${x.a} [${x.n}]` : `${x.d}: ${x.t} [${x.n}]`)) }], fonti: [{ li: c.sources.filter((x) => !esc[`${c.id}-${x.n}`]).map((x) => `[${x.n}] ${x.t}. ${x.d}, ${x.when}`) }] };
     const b = CHAPTERS.filter(([id]) => vedi(id)).flatMap(([id, t]) => [{ h: t }, ...S[id], ...(note[`${c.id}-${id}`] ? [{ h3: 'La tua nota' }, { p: note[`${c.id}-${id}`] }] : [])]);
-    try { await scarica({ file: 'SIFT-Lynx-dossier-di-esempio.pdf', marca: 'Lynx', tema: { scuro: '#1c1b18', vivo: '#d9c98a', tenue: '#e6dfc9', punto: '#0a6b55', barra: '#c5d8cb', chiaro: '#f4efdf' }, titolo: c.name, sotto: `${cap(c.sector)}, ${c.city}`, meta: [`${c.sources.length} fonti citate`, 'Dossier di esempio, dalla demo'], blocchi: b, nota: 'Esempio dalla demo di SIFT: azienda, numeri e fonti sono inventati.', pagina: (i, n) => `Pagina ${i} di ${n}` }); say('PDF scaricato'); } catch { say('Il PDF non è partito. Riprova.'); }
+    try { await scarica({ file: 'SIFT-Lynx-dossier-di-esempio.pdf', marca: 'Lynx', tema: { punto: '#0a5d46', barra: '#a9c5bc' }, titolo: c.name, sotto: `${cap(c.sector)}, ${c.city}`, meta: [`${c.sources.length} fonti citate`, 'Dossier di esempio, dalla demo'], blocchi: b, nota: 'Esempio dalla demo di SIFT: azienda, numeri e fonti sono inventati.', pagina: (i, n) => `Pagina ${i} di ${n}` }); say('PDF scaricato'); } catch { say('Il PDF non è partito. Riprova.'); }
     setBusy(false);
   }
   const chart = (data, unit) => { const m = Math.max(...data.map((r) => r.v)); return <div class="lx-chart" role="img" aria-label={data.map((r) => `${r.y}: ${it(r.v)} ${unit}`).join(', ')}>{data.map((r) => <div key={r.y}><b>{it(r.v)}</b><i style={{ '--v': r.v / m }} /><small>{r.y}</small></div>)}</div>; };
@@ -111,7 +111,7 @@ export default function LynxApp({ start, onTask = () => {}, onDeep = () => {}, b
   return (
     <div class="lx">
       <nav class="lx-side" aria-label="Lynx">
-        <img src={`${import.meta.env.BASE_URL}lynx-logo.webp`} width="30" height="30" alt="Lynx" />
+        <img src={`${import.meta.env.BASE_URL}lynx-logo.webp`} width="28" height="28" alt="" /><strong class="ax-marca">LYNX <i>by sift</i></strong>
         <div>
           <button type="button" aria-label="Il tuo spazio" title="Il tuo spazio" aria-current={view.n === 'home' ? 'page' : undefined} onClick={() => go({ n: 'home' })}><Icon n="grid" /><span class="lb">Spazio</span></button>
           <button type="button" aria-label="Cerca" title="Cerca" aria-current={view.n === 'find' ? 'page' : undefined} onClick={() => go({ n: 'find' })}><Icon n="search" /><span class="lb">Cerca</span></button>
@@ -119,35 +119,33 @@ export default function LynxApp({ start, onTask = () => {}, onDeep = () => {}, b
       </nav>
       <div class="lx-main" ref={body} tabIndex={-1} onScroll={onScroll} data-scorre>
         {view.n === 'home' && <div class="lx-pad grid">
-          <h2>Lynx, il tuo spazio di lavoro</h2><p class="sub">Organizza aziende in liste, poi apri un dossier per approfondire.</p>
+          <div class="lx-apri"><h2>LYNX</h2><p>I tuoi dati, le tue ricerche</p><form class="lx-cerca" onSubmit={(e) => { e.preventDefault(); go({ n: 'find' }); }}><Icon n="search" /><label class="sr" for="lx-h">Cerca un’azienda</label><input id="lx-h" enterkeyhint="search" autocomplete="off" value={find} onInput={(e) => setFind(e.currentTarget.value)} placeholder="Cerca le aziende per nome, poi premi invio" /><button aria-label="Cerca"><Icon n="freccia" /></button></form></div>
           <h3>Liste <em>{LISTS.length}</em></h3><div class="lx-folds">{LISTS.map((l) => <Folder key={l.id} l={l} n={l.ids.length} open={openList} />)}</div>
           <h3>Aziende <em>{mine.length}</em></h3><div class="lx-cos">{Add()}{mine.map((x) => <Company key={x.id} c={x} open={open} />)}</div>
         </div>}
 
         {list && <div class="lx-pad grid">
-          <div class="lx-hd"><button type="button" class="lx-ic" aria-label="Torna allo spazio di lavoro" onClick={up}><Icon n="back" /></button><i style={{ background: list.dot }} /><h2>{list.name}</h2></div>
+          <div class="lx-hd lista" style={{ '--t': list.color }}><button type="button" class="lx-ic" aria-label="Torna allo spazio di lavoro" onClick={up}><Icon n="back" /></button><h2>{list.name}</h2><span>{list.ids.length} aziende</span></div>
           <section class="lx-dl"><h3>Chiedi alla lista</h3><div class="qs">{DL.map(([id, t]) => <button type="button" key={id} aria-pressed={lq === id} onClick={() => { setLq(id); onTask('confronto'); }}>{t}</button>)}</div>
             <div aria-live="polite">{lq && (() => { const r = rispo(); return <><p>{r.t}</p><div class="ax-tab"><table><thead><tr>{r.capo.map((x) => <th key={x}>{x}</th>)}</tr></thead><tbody>{r.dati.map(([x, a, b]) => <tr key={x.id}><th scope="row"><button type="button" onClick={() => open(x.id)}>{x.name}</button></th><td>{a}</td><td>{b}</td></tr>)}</tbody></table></div></>; })()}</div></section>
-          <h3>Mappa <em>{list.ids.length}</em></h3><EuroMap items={mine.filter((x) => list.ids.includes(x.id))} open={open} />
           <h3>Aziende <em>{list.ids.length}</em></h3><div class="lx-cos">{mine.filter((x) => list.ids.includes(x.id)).map((x) => <Company key={x.id} c={x} open={open} />)}</div>
+          <h3>Mappa delle sedi <em>{list.ids.length}</em></h3><EuroMap items={mine.filter((x) => list.ids.includes(x.id))} open={open} />
         </div>}
 
-        {view.n === 'find' && <div class="lx-pad grid"><h2>Cerca</h2><label class="sr" for="lx-f">Cerca per nome, settore o città</label><input id="lx-f" type="search" enterkeyhint="search" autocomplete="off" class="lx-in" value={find} onInput={(e) => setFind(e.currentTarget.value)} placeholder="Nome, settore o città" /><div class="lx-cos" style={{ marginTop: '1.25rem' }}>{hits.map((x) => <Company key={x.id} c={x} open={open} />)}</div>{!hits.length && <p class="sub">Nessuna azienda corrisponde a “{find}”. Prova con una città, per esempio Vienna.</p>}</div>}
+        {view.n === 'find' && <div class="lx-pad grid"><h2>Cerca</h2><div class="lx-cerca"><Icon n="search" /><label class="sr" for="lx-f">Cerca per nome, settore o città</label><input id="lx-f" type="search" enterkeyhint="search" autocomplete="off" value={find} onInput={(e) => setFind(e.currentTarget.value)} placeholder="Nome, settore o città" /></div><div class="lx-cos" style={{ marginTop: '1.25rem' }}>{hits.map((x) => <Company key={x.id} c={x} open={open} />)}</div>{!hits.length && <p class="sub">Nessuna azienda corrisponde a “{find}”. Prova con una città, per esempio Vienna.</p>}</div>}
 
         {view.n === 'co' && c && <article class="lx-dos">
-          <div class="lx-hd bar"><button type="button" class="lx-ic" aria-label="Torna indietro" onClick={up}><Icon n="back" /></button><h2>{view.from && <span>{LISTS.find((l) => l.id === view.from).name} / </span>}{c.name}</h2><button type="button" class="lx-btn" onClick={report}><Icon n="doc" s={18} /> Report</button></div>
           <header class="lx-hero">
-            <div class="id"><span class="av big">{c.initials}</span><div><strong>{c.name}</strong><p>P.IVA {c.vat} <mark>confermata dal registro</mark></p><p>{c.city}, {c.land}. {cap(c.sector)}. <u>{c.site}</u></p></div></div>
-            <dl>{c.kpi.map((k) => <div key={k.l}><dt>{k.l}</dt><dd>{k.v}<Ref n={k.n} /></dd><small>{k.note}</small></div>)}</dl>
+            <div class="id"><button type="button" class="lx-ic" aria-label="Torna indietro" onClick={up}><Icon n="back" /></button><Av c={c} big /><div><strong>{c.name}</strong><p>P.IVA {c.vat} <mark>confermata dal registro</mark></p></div><button type="button" class="lx-btn verde" onClick={report}><Icon n="doc" s={18} /> Report</button></div>
+            <form class="lx-dom" onSubmit={(e) => { e.preventDefault(); ask(q); }}><label class="sr" for="lx-q">Fai una domanda su {c.name}</label><input id="lx-q" enterkeyhint="send" autocomplete="off" value={q} onInput={(e) => setQ(e.currentTarget.value)} placeholder={`Chiedi qualcosa su ${c.name}`} /><button disabled={!q.trim()} aria-label="Chiedi"><Icon n="up" /></button></form>
           </header>
           <div class="lx-chat lx-ask">
-            <form onSubmit={(e) => { e.preventDefault(); ask(q); }}><label class="sr" for="lx-q">Fai una domanda su {c.name}</label><input id="lx-q" enterkeyhint="send" autocomplete="off" class="lx-in" value={q} onInput={(e) => setQ(e.currentTarget.value)} placeholder={`Chiedi qualcosa su ${c.name}`} /><button class="lx-btn dark" disabled={!q.trim()}>Chiedi</button></form>
             <div class="qs">{c.deep.map((d) => <button type="button" key={d.q} onClick={() => ask(d.q)}>{d.q}</button>)}</div>
             <div aria-live="polite">{(chat[c.id] || []).map((m, i) => <div class="turn" key={i}><b>{m.q}</b><p>{rich(m.a)}</p></div>)}</div>
           </div>
-          <nav class="lx-chaps" aria-label="Sezioni del dossier">{CHAPTERS.map(([id, t], i) => <button type="button" key={id} aria-current={chap === id ? 'true' : undefined} onClick={() => jump(id)}><span>{String(i + 1).padStart(2, '0')}</span> {t}</button>)}</nav>
+          <nav class="lx-chaps" aria-label="Sezioni del dossier">{CHAPTERS.map(([id, t], i) => <button type="button" key={id} aria-current={chap === id ? 'true' : undefined} onClick={() => jump(id)}>{t}</button>)}</nav>
           <div class="lx-body">
-            {Ch({ id: 'sintesi', children: <><p class="big">{c.brief}<Ref n={2} /></p><div class="two"><div><h4>Chi è</h4>{c.who.map((x) => <p key={x}>{x}<Ref n={2} /></p>)}</div><div><h4>Direzione</h4>{c.lead.map((x) => <p key={x}>{x}<Ref n={1} /></p>)}</div></div><h4 class="su">Anagrafica</h4><dl class="lx-kv"><div><dt>Ragione sociale</dt><dd>{c.legal}</dd></div>{c.registry.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}<p>Dati dalla visura<Ref n={1} /></p></dl></> })}
+            {Ch({ id: 'sintesi', children: <><dl class="lx-kpi"><div><dt>Sede</dt><dd>{c.city}, {c.land}</dd></div><div><dt>Settore</dt><dd>{cap(c.sector)}</dd></div>{c.kpi.map((k) => <div key={k.l}><dt>{k.l}</dt><dd>{k.v}<Ref n={k.n} /></dd><small>{k.note}</small></div>)}</dl><p class="big">{c.brief}<Ref n={2} /></p><div class="two"><div><h4>Chi è</h4>{c.who.map((x) => <p key={x}>{x}<Ref n={2} /></p>)}</div><div><h4>Direzione</h4>{c.lead.map((x) => <p key={x}>{x}<Ref n={1} /></p>)}</div></div><h4 class="su">Anagrafica</h4><dl class="lx-kv"><div><dt>Ragione sociale</dt><dd>{c.legal}</dd></div>{c.registry.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}<p>Dati dalla visura<Ref n={1} /></p></dl></> })}
             {Ch({ id: 'prodotti', children: <dl class="lx-kv">{c.products.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}<p>Dal sito aziendale<Ref n={2} /></p></dl> })}
             {Ch({ id: 'mercati', children: <><dl class="lx-kv">{c.where.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl><div class="two su">{conf.map(([t, k]) => <div key={k}><h4>{t}</h4><ul class={k === 'good' ? 'yes' : 'care'}>{c.sell[k].map((x) => <li key={x}>{x}</li>)}</ul></div>)}</div><p class="when"><b>Il momento giusto.</b> {c.sell.when}</p></> })}
             {Ch({ id: 'relazioni', children: <ul class="lx-rel">{c.relations.map(([k, v]) => { const m = mine.find((x) => v.startsWith(x.name) && x.id !== c.id); return <li key={v}><span>{k}</span>{m ? <button type="button" onClick={() => open(m.id)}>{v}</button> : <b>{v}</b>}</li>; })}</ul> })}
@@ -155,14 +153,14 @@ export default function LynxApp({ start, onTask = () => {}, onDeep = () => {}, b
             {Ch({ id: 'dogana', children: (() => { const q0 = c.exp.rows.find((r) => r[0] === paese), f = q0 ? q0[1] / c.exp.share : 1, d = c.spedizioni.map((x) => ({ y: x.m, v: Math.round(x.v * f) })); return <><p class="big">{d.reduce((a, x) => a + x.v, 0)} spedizioni in dodici mesi{q0 && <>, {paese}</>}<Ref n={c.dn} /></p>{chart(d, 'spedizioni')}<h4 class="su">Quota delle vendite per paese<Ref n={3} /></h4><ul class="lx-exp">{c.exp.rows.map(([k, v]) => <li key={k}><button type="button" aria-pressed={paese === k} onClick={() => setPaese(paese === k ? null : k)}>{k}</button><i style={{ '--v': v / Math.max(...c.exp.rows.map((r) => r[1])) }} /><b>{v}%</b></li>)}</ul><p class="ld">Tocca un paese per vedere solo le sue spedizioni.</p></>; })() })}
             {Ch({ id: 'bilanci', children: <><div class="two"><div><h4>Fatturato, milioni di euro<Ref n={1} /></h4>{chart(c.revenue, 'milioni')}</div><div><h4>Dipendenti<Ref n={1} /></h4>{chart(c.staff, 'persone')}</div></div><p>{c.figures}</p></> })}
             {Ch({ id: 'cambiato', children: <ul class="lx-sig">{c.cambi.map((x) => <li key={x.t || x.k}><time>{x.d}</time><span>{x.da ? <>{x.k}: <s>{x.da}</s> <b>{x.a}</b></> : <><mark>Nuovo</mark> {x.t}</>}<Ref n={x.n} /></span></li>)}</ul> })}
-            {Ch({ id: 'fonti', children: <><ul class="lx-fon">{[...c.sources, ...(mie[c.id] || [])].map((x) => { const k = `${c.id}-${x.n}`; return <li key={k} class={esc[k] ? 'off' : ''}><span>[{x.n}]</span><div><b>{x.t}</b><small>{esc[k] ? 'Esclusa da questo dossier' : `${x.d}, ${x.when}`}</small></div><button type="button" class="lx-ic" aria-label={`Rileggi ${x.t}`} title="Rileggi" disabled={esc[k]} onClick={() => say('Fonte riletta: nessuna novità')}><Icon n="rifai" s={18} /></button><button type="button" class="lx-ic" aria-pressed={!!esc[k]} aria-label={`Escludi ${x.t}`} title={esc[k] ? 'Rimetti' : 'Escludi'} onClick={() => setEsc((o) => ({ ...o, [k]: !o[k] }))}><Icon n={esc[k] ? 'plus' : 'via'} s={18} /></button></li>; })}</ul>
+            {Ch({ id: 'fonti', children: <><ul class="lx-fon">{[...c.sources, ...(mie[c.id] || [])].map((x) => { const k = `${c.id}-${x.n}`; return <li key={k} class={esc[k] ? 'off' : ''}><span class="nf">{x.n}</span><div><b>{x.t}</b><small>{esc[k] ? 'Esclusa da questo dossier' : `${x.d}, ${x.when}`}</small></div><button type="button" class="lx-ic" aria-label={`Rileggi ${x.t}`} title="Rileggi" disabled={esc[k]} onClick={() => say('Fonte riletta: nessuna novità')}><Icon n="rifai" s={18} /></button><button type="button" class="lx-ic" aria-pressed={!!esc[k]} aria-label={`Escludi ${x.t}`} title={esc[k] ? 'Rimetti' : 'Escludi'} onClick={() => setEsc((o) => ({ ...o, [k]: !o[k] }))}><Icon n={esc[k] ? 'plus' : 'via'} s={18} /></button></li>; })}</ul>
               <form class="lx-agg" onSubmit={(e) => { e.preventDefault(); const t = link.trim(); if (!t) return; setMie((o) => { const l = o[c.id] || []; return { ...o, [c.id]: [...l, { n: c.sources.length + l.length + 1, t, d: 'Aggiunta da te', when: 'nella demo non viene letta' }] }; }); setLink(''); }}><label class="sr" for="lx-l">Aggiungi una fonte</label><input id="lx-l" class="lx-in" autocomplete="off" value={link} onInput={(e) => setLink(e.currentTarget.value)} placeholder="https://azienda.example/pagina" /><button class="lx-btn" disabled={!link.trim()}>Aggiungi fonte</button></form></> })}
           </div>
         </article>}
 
-        {view.n === 'rep' && c && <div class="lx-pad"><div class="lx-hd"><button type="button" class="lx-ic" aria-label="Torna al dossier" onClick={up}><Icon n="back" /></button><h2>Report</h2><button type="button" class="lx-btn dark" disabled={busy || !CHAPTERS.some(([id]) => vedi(id))} onClick={pdf}><Icon n="giu" s={18} /> {busy ? 'Preparo il PDF' : 'Scarica PDF'}</button></div>
-          <div class="ax-sez" role="group" aria-label="Contenuto del report"><span>Contenuto</span>{CHAPTERS.map(([id, t]) => <button type="button" key={id} aria-pressed={vedi(id)} onClick={() => setSez((o) => ({ ...o, [id]: !vedi(id) }))}>{vedi(id) && <Icon n="check" s={16} />}{t}</button>)}</div>
-          <article class="lx-paper"><h2>{c.name}</h2><p class="sub">{cap(c.sector)}, {c.city}</p><dl>{c.kpi.map((k) => <div key={k.l}><dt>{k.l}</dt><dd>{k.v}</dd><small>{k.note}</small></div>)}</dl>
+        {view.n === 'rep' && c && <div class="lx-pad rep"><div class="lx-hd"><button type="button" class="lx-ic" aria-label="Torna al dossier" onClick={up}><Icon n="back" /></button><h2><span>{c.name} / </span>Report</h2><button type="button" class="lx-btn dark" disabled={busy || !CHAPTERS.some(([id]) => vedi(id))} onClick={pdf}><Icon n="giu" s={18} /> {busy ? 'Preparo il PDF' : 'Scarica PDF'}</button></div>
+          <div class="ax-sez" role="group" aria-label="Contenuto del report"><span>Contenuto</span>{CHAPTERS.map(([id, t]) => <button type="button" key={id} aria-pressed={vedi(id)} onClick={() => setSez((o) => ({ ...o, [id]: !vedi(id) }))}><i class="sw" />{t}</button>)}</div>
+          <article class="lx-paper"><p class="ax-testa"><b>SIFT TECHNOLOGY</b><span>LYNX | {c.name}</span></p><h2>{c.name}</h2><p class="sub">{cap(c.sector)}, {c.city}</p><dl>{c.kpi.map((k) => <div key={k.l}><dt>{k.l}</dt><dd>{k.v}</dd><small>{k.note}</small></div>)}</dl>
             {CHAPTERS.filter(([id]) => vedi(id)).map(([id, t]) => <section key={id}><h3>{t}</h3>{{
               sintesi: <p>{c.brief} [2]</p>, prodotti: <ul>{c.products.map(([k, v]) => <li key={k}>{k}: {v}</li>)}</ul>, mercati: <p>{c.where.map((x) => x.join(': ')).join('. ')}. {c.sell.when}</p>, relazioni: <ul>{c.relations.map(([k, v]) => <li key={v}>{k}: {v}</li>)}</ul>, segnali: <ul>{c.signals.map((x) => <li key={x.t}>{x.d}: {x.t} [{x.n}]</li>)}</ul>,
               dogana: <p>{c.spedizioni.reduce((a, x) => a + x.v, 0)} spedizioni in dodici mesi [{c.dn}]</p>, bilanci: <p>{c.figures} [1]</p>, cambiato: <ul>{c.cambi.map((x) => <li key={x.t || x.k}>{x.d}: {x.da ? `${x.k}: da ${x.da} a ${x.a}` : x.t} [{x.n}]</li>)}</ul>, fonti: <ul>{c.sources.filter((x) => !esc[`${c.id}-${x.n}`]).map((x) => <li key={x.n}>[{x.n}] {x.t}. {x.d}, {x.when}</li>)}</ul>,
