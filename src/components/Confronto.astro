@@ -1,0 +1,21 @@
+---
+// Le figure del confronto non sono disegni: a sinistra il materiale come arriva, a destra come lo consegna SIFT. Dati inventati.
+const { fig, lato } = Astro.props;
+const file = ['visura_2025.pdf', 'bilancio_def_v3.pdf', 'elenco espositori.xlsx', 'appunti telefonata.docx'];
+const celle = [['Ricavi', '32.140', '28.915', '27.302'], ['EBITDA %', '9,4', '8,8', '9,1'], ['PFN/PN', '0,61', '0,72', '0,70'], ['Rot. mag.', '5,2', '6,9', '7,3']];
+const nomi = ['Fibralta', 'Orto Lario', 'Emmelinea', 'Molino del Sile', 'Alpinform', 'Dolomia Latte', 'Lagunare Imballi', 'Pastificio Reno', 'Kernwerk Verpackung', 'Riviera Conserve'];
+const tenute = [['Molino del Sile', 'cerca quattro tecnici'], ['Dolomia Latte', 'rinnova gli impianti'], ['Pastificio Reno', 'esporta in tre nuovi paesi']];
+---
+<div class:list={['fg', fig, lato]} aria-hidden="true">
+  {lato === 'prima' && fig === 'fonti' && <ul>{file.map((x) => <li>{x}</li>)}</ul>}
+  {lato === 'dopo' && fig === 'fonti' && <><blockquote>Fattura 32 milioni<sup>1</sup> e cerca quattro tecnici<sup>2</sup>: la produzione sta crescendo.</blockquote><ol><li>Bilancio 2025, Registro imprese</li><li>Annuncio di lavoro, 4 dic 2026</li></ol></>}
+  {lato === 'prima' && fig === 'numeri' && <table>{celle.map((r) => <tr>{r.map((x) => <td>{x}</td>)}</tr>)}</table>}
+  {lato === 'dopo' && fig === 'numeri' && <><p class="d">Ha i soldi per comprare una linea nuova?</p><blockquote>Sì. I ricavi salgono e il debito scende. Ma il magazzino gira più piano: chiedi perché.</blockquote></>}
+  {lato === 'prima' && fig === 'elenco' && <p>{nomi.join(', ')}…</p>}
+  {lato === 'dopo' && fig === 'elenco' && <dl>{tenute.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl>}
+</div>
+<style>
+  .fg { font-size: 1rem; line-height: 1.45; } .fg :is(ul, ol, dl, table, blockquote, p) { margin: 0; padding: 0; } .fg :is(ul, ol) { list-style: none; }
+  .prima { color: #5b736a; } .prima li { border-bottom: 1px solid #cbdbd4; padding: .28rem 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .prima table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } .prima td { border: 1px solid #cbdbd4; padding: .2rem .45rem; text-align: right; } .prima td:first-child { text-align: left; } .prima.elenco p { font-size: 1rem; }
+  .dopo { color: var(--carta); border-bottom: 1px solid rgb(247 252 250 / .28); padding-bottom: 1.25rem; } .dopo blockquote { font-size: 1.1rem; } .dopo sup { color: var(--menta); font-weight: 650; margin-left: .1em; line-height: 0; } .dopo ol { counter-reset: f; margin-top: .6rem; font-size: .95rem; color: #c3ddd3; } .dopo ol li { counter-increment: f; } .dopo ol li::before { content: counter(f) '  '; color: var(--menta); font-weight: 650; white-space: pre; } .dopo .d { color: var(--menta); margin-bottom: .35rem; font-weight: 580; } .dopo dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; padding: .32rem 0; } .dopo dl div + div { border-top: 1px solid rgb(247 252 250 / .18); } .dopo dt { font-weight: 620; } .dopo dd { margin: 0; color: #c3ddd3; }
+</style>

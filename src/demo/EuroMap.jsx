@@ -5,13 +5,20 @@ import geo from '../data/geo.json';
 
 // Mappa: una unità di scala per pixel, così etichette e punti restano della stessa misura a ogni ingrandimento.
 // Un dito sposta di lato (in verticale scorre la pagina), due dita ingrandiscono, il mouse trascina.
-export default function EuroMap({ items, open, evid }) {
+// Stessa proiezione di scripts/geo.mjs, scritta qui per disegnare il cerchio del raggio senza scaricare d3
+const R = Math.PI / 180, tg = (a) => Math.tan(Math.PI / 4 + a / 2), cn = Math.log(Math.cos(40 * R) / Math.cos(52 * R)) / Math.log(tg(52 * R) / tg(40 * R)), cf = (Math.cos(40 * R) * tg(40 * R) ** cn) / cn;
+const piano = (lo, la) => { const r = cf / tg(la * R) ** cn, a = cn * (lo - 11) * R; return [2350 * r * Math.sin(a), 2350 * r * Math.cos(a)]; };
+const [rif] = Object.keys(geo.ll), [ox, oy] = piano(...geo.ll[rif]);
+const cerchia = ({ citta, km }) => { const [lo, la] = geo.ll[citta], d = km / 6371, f = la * R; return Array.from({ length: 72 }, (_, i) => { const b = i * 5 * R, y = Math.asin(Math.sin(f) * Math.cos(d) + Math.cos(f) * Math.sin(d) * Math.cos(b)), x = lo * R + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(f), Math.cos(d) - Math.sin(f) * Math.sin(y)), [px, py] = piano(x / R, y / R); return [+(geo.cities[rif][0] + px - ox).toFixed(1), +(geo.cities[rif][1] + py - oy).toFixed(1)]; }); };
+export default function EuroMap({ items, open, evid, cerchio }) {
   const box = useRef(), pts = useRef(new Map()), drag = useRef(0);
   const [size, setSize] = useState(null), [v, setV] = useState(null);
   const pins = items.map((c) => ({ c, p: geo.cities[c.city] })).filter((x) => x.p);
   const lim = (n, s = size) => { const max = Math.min(geo.w / s.w, geo.h / s.h), k = Math.min(max, Math.max(max / 5, n.k)), hw = (s.w * k) / 2, hh = (s.h * k) / 2; return { k, x: Math.min(geo.w - hw, Math.max(hw, n.x)), y: Math.min(geo.h - hh, Math.max(hh, n.y)) }; };
-  const fit = (s) => { const xs = pins.map((o) => o.p[0]), ys = pins.map((o) => o.p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys); return lim({ k: Math.max((x1 - x0) / Math.max(80, s.w - 130), (y1 - y0) / Math.max(80, s.h - 110), 0.32), x: (x0 + x1) / 2, y: (y0 + y1) / 2 }, s); };
+  const giro = cerchio && cerchia(cerchio), vista = giro || pins.map((o) => o.p);
+  const fit = (s) => { const xs = vista.map((o) => o[0]), ys = vista.map((o) => o[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys); return lim({ k: Math.max((x1 - x0) / Math.max(80, s.w - 130), (y1 - y0) / Math.max(80, s.h - 110), 0.32), x: (x0 + x1) / 2, y: (y0 + y1) / 2 }, s); };
   useEffect(() => { const o = new ResizeObserver(([e]) => { const s = { w: e.contentRect.width, h: e.contentRect.height }; if (s.w) { setSize(s); setV((c) => (c ? lim(c, s) : fit(s))); } }); o.observe(box.current); return () => o.disconnect(); }, []);
+  useEffect(() => { if (cerchio && size) setV(fit(size)); }, [cerchio?.citta, cerchio?.km]);
   const zoom = (f) => setV((c) => lim({ ...c, k: c.k * f }));
   const down = (e) => { pts.current.set(e.pointerId, [e.clientX, e.clientY]); if (pts.current.size === 1) drag.current = 0; };
   const move = (e) => {
@@ -33,8 +40,8 @@ export default function EuroMap({ items, open, evid }) {
   return (
     <div class="lx-map" ref={box} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={up}>
       {v && size && <svg viewBox={`${v.x - (size.w * v.k) / 2} ${v.y - (size.h * v.k) / 2} ${size.w * v.k} ${size.h * v.k}`} role="group" aria-label="Mappa delle aziende">
-        <path d={geo.land} class="land" /><path d={geo.italy} class="italy" /><path d={geo.borders} class="bord" />
-        {pins.map(({ c, p }) => { const l = labels[c.id]; return <g key={c.id} class={c.id === evid ? 'pin ev' : 'pin'} role="button" tabIndex={0} aria-label={`Apri ${c.name}, ${c.city}`} transform={`translate(${p[0]} ${p[1]}) scale(${v.k})`} onClick={() => tap(c.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(c.id); } }}><circle r="22" class="hit" /><circle r="8" class="dot" />{l && <text x={l[0]} y={l[1]} text-anchor={l[2]}>{c.name}</text>}</g>; })}
+        <path d={geo.land} class="land" /><path d={geo.italy} class="italy" /><path d={geo.borders} class="bord" />{giro && <path d={`M${giro.join('L')}Z`} class="cer" />}
+        {pins.map(({ c, p }) => { const l = labels[c.id]; return <g key={c.id} class={c.id === evid ? 'pin ev' : cerchio && !cerchio.ids?.includes(c.id) ? 'pin fuo' : 'pin'} role="button" tabIndex={0} aria-label={`Apri ${c.name}, ${c.city}`} transform={`translate(${p[0]} ${p[1]}) scale(${v.k})`} onClick={() => tap(c.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(c.id); } }}><circle r="22" class="hit" /><circle r="8" class="dot" />{l && <text x={l[0]} y={l[1]} text-anchor={l[2]}>{c.name}</text>}</g>; })}
       </svg>}
       <div class="lx-zoom" onPointerDown={(e) => e.stopPropagation()}><button type="button" aria-label="Ingrandisci" onClick={() => zoom(1 / 1.5)}><Icon n="plus" /></button><button type="button" aria-label="Riduci" onClick={() => zoom(1.5)}><Icon n="minus" /></button><button type="button" aria-label="Mostra tutte le aziende" onClick={() => setV(fit(size))}><Icon n="focus" /></button></div>
     </div>

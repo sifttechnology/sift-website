@@ -7,7 +7,7 @@ import { scarica } from './pdf.js';
 import { ASP, Copertina, Pannello, oggi } from './Report.jsx';
 import { Coda } from './Coda.jsx';
 
-const EuroMap = lazy(() => import('./EuroMap.jsx')), Vicine = lazy(() => import('./Vicine.jsx'));
+const EuroMap = lazy(() => import('./EuroMap.jsx')), Vicine = lazy(() => import('./Vicine.jsx')), Raggio = lazy(() => import('./Raggio.jsx'));
 const grade = (s) => (s >= 85 ? 'Eccellente' : s >= 75 ? 'Buona' : s >= 65 ? 'Discreta' : 'Parziale');
 const BASE = PARTS.map((p) => p[1]);
 // L'ambito di ogni colonna di peso: con il lucchetto diventa obbligatorio
@@ -60,6 +60,7 @@ export default function ArgusApp({ start, onTask = () => {}, onDeep = () => {}, 
   const [toast, setToast] = useState('');
   const [extra, setExtra] = useState([]), [nuovo, setNuovo] = useState(''), [blocco, setBlocco] = useState([]);
   const [fil, setFil] = useState('tutte'), [sim, setSim] = useState(null);
+  const [raggio, setRaggio] = useState(null), [file, setFile] = useState([]), [conFile, setConFile] = useState([]);
   const [nome, setNome] = useState(''), [cambia, setCambia] = useState(false), [mod, setMod] = useState([]);
   const [asp, setAsp] = useState(ASP), [vers, setVers] = useState([]);
   const [coda, setCoda] = useState(false), [fatte, setFatte] = useState([]);
@@ -72,7 +73,7 @@ export default function ArgusApp({ start, onTask = () => {}, onDeep = () => {}, 
   const titolo = nome || sc?.title, lontano = (c) => { const x = pool.find((k) => k.id === sim); return x ? c.parts.reduce((a, v, i) => a + Math.abs(v - x.parts[i]), 0) : 0; };
   const ranked = useMemo(() => pool.map((c) => ({ ...c, s: score(c.parts, weights), st: stato(c, off, extra) })).sort((a, b) => (sim ? lontano(a) - lontano(b) : 0) || (votes[b.id] || 0) - (votes[a.id] || 0) || b.s - a.s), [pool, weights, votes, off, extra, sim]);
   // Con il lucchetto chi non prova quell'ambito esce dalla lista
-  const dentro = ranked.filter((c) => !blocco.some((i) => (c.ko === AMB[i] && !off[c.ko]) || (i === 3 && c.st === 'nc'))), fuori = ranked.length - dentro.length;
+  const dentro = ranked.filter((c) => !(raggio?.ids && !raggio.ids.includes(c.id)) && !blocco.some((i) => (c.ko === AMB[i] && !off[c.ko]) || (i === 3 && c.st === 'nc'))), fuori = ranked.length - dentro.length;
   const nel = (c, k) => (k === 'tutte' ? true : k === 'pref' ? votes[c.id] === 1 : k === 'scar' ? votes[c.id] === -1 : c.st === k);
   const live = dentro.filter((c) => c.s >= min && nel(c, fil));
   const adatte = dentro.filter((c) => c.st === 'si').length, mosso = weights.some((w, i) => w !== BASE[i]);
@@ -92,8 +93,8 @@ export default function ArgusApp({ start, onTask = () => {}, onDeep = () => {}, 
 
   function run(k, q, exact, quiet, tpl) {
     timers.current.forEach(clearTimeout); timers.current = [];
-    setKey(k); setAsked(q); setNear(!exact); setStep(0); setMore(false); setAll(false); setVotes({}); setWeights(BASE); setOff({}); setMappa(false); setMin(0); setParams(false); setNotes([]); setExtra([]); setNuovo(''); setBlocco([]); setFil('tutte'); setSim(null); setNome(''); setCambia(false); setVers([]);
-    if (tpl) { setWeights(tpl.weights); setOff(tpl.off); setExtra(tpl.extra); setBlocco(tpl.blocco); setMin(tpl.min); }
+    setConFile([]); setKey(k); setAsked(q); setNear(!exact); setStep(0); setMore(false); setAll(false); setVotes({}); setWeights(BASE); setOff({}); setMappa(false); setMin(0); setParams(false); setNotes([]); setExtra([]); setNuovo(''); setBlocco([]); setFil('tutte'); setSim(null); setNome(''); setCambia(false); setRaggio(null); setVers([]);
+    if (tpl) { setWeights(tpl.weights); setOff(tpl.off); setExtra(tpl.extra); setBlocco(tpl.blocco); setMin(tpl.min); setRaggio(tpl.raggio); }
     setPast((p) => [{ k, q }, ...p.filter((x) => x.q !== q)].slice(0, 6));
     go({ n: 'run' }, { quiet }); onTask('cerca'); gira(k, q);
   }
@@ -106,8 +107,14 @@ export default function ArgusApp({ start, onTask = () => {}, onDeep = () => {}, 
   const rifai = () => { timers.current.forEach(clearTimeout); timers.current = []; setStep(0); setFil('tutte'); setSim(null); setMappa(false); toTop(body.current); gira(key, asked); };
   const riapri = (p) => { if (p.k === key && p.q === asked) toRun(); else run(p.k, p.q, matchScenario(p.q).exact); };
   const rinomina = (e) => { e.preventDefault(); const t = new FormData(e.currentTarget).get('n').trim(); setCambia(false); if (!t) return; setNome(t); setPast((o) => o.map((p) => (p.q === asked ? { ...p, nome: t } : p))); };
-  const salvaMod = () => { setMod((o) => [{ id: Date.now(), t: titolo, k: key, q: asked, weights, off, extra, blocco, min }, ...o].slice(0, 4)); say('Template salvato: lo trovi in Nuova ricerca'); };
-  const submit = (e) => { e?.preventDefault(); const q = text.trim(); if (!q) return; const m = matchScenario(q); run(m.key, q, m.exact); };
+  const salvaMod = () => { setMod((o) => [{ id: Date.now(), t: titolo, k: key, q: asked, weights, off, extra, blocco, min, raggio }, ...o].slice(0, 4)); say('Template salvato: lo trovi in Nuova ricerca'); };
+  // Gli allegati restano nel browser: di testo e CSV si leggono le parole, degli altri si mostra solo il nome
+  const allega = async (e) => {
+    const l = [...e.currentTarget.files]; e.currentTarget.value = ''; const buoni = l.filter((f) => f.size < 5e6).slice(0, 3 - file.length); if (buoni.length < l.length) say('Al massimo tre file, fino a 5 MB l’uno');
+    const letti = await Promise.all(buoni.map(async (f) => ({ id: `${f.name}-${f.size}`, n: f.name, kb: Math.max(1, Math.round(f.size / 1024)), t: /\.(txt|csv|md)$/i.test(f.name) ? (await f.text()).slice(0, 20000) : '' })));
+    setFile((o) => [...o, ...letti.filter((x) => !o.some((y) => y.id === x.id))]);
+  };
+  const submit = (e) => { e?.preventDefault(); const q = text.trim() || (file.length ? `Aziende come quelle descritte in ${file[0].n}` : ''); if (!q) return; const m = matchScenario([text, ...file.map((f) => f.t)].join(' ').trim()); run(m.key, q, m.exact); setConFile(file); setFile([]); };
   useEffect(() => { if (start && SCENARIOS[start]) { let q = null; try { q = sessionStorage.getItem('sift-q'); sessionStorage.removeItem('sift-q'); } catch {} q = q || SCENARIOS[start].query; setText(q); run(start, q, matchScenario(q).exact, true); } }, [start]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
   // Quando la lista è pronta la si porta in vista, se intanto non si è già scorso altrove
@@ -148,7 +155,7 @@ export default function ArgusApp({ start, onTask = () => {}, onDeep = () => {}, 
     if (busy || !tenute.length) return; setBusy(true);
     const b = [], intro = `Sono state lette ${sc.read} aziende. In lista ne restano ${tenute.length}: ${tenute.filter((c) => c.st === 'si').length} con tutti i criteri provati, le altre con il punto da confermare.`;
     if (vedi('breve')) b.push({ h: 'In breve' }, { p: intro, big: true }, { p: `La più vicina alla richiesta è ${prima.name}, ${prima.city}. ${prima.why}` });
-    if (vedi('cerca')) b.push({ h: 'Che cosa è stato cercato' }, { p: `“${asked}”` }, { kv: sc.params.filter((p) => !off[p[3]]).map((p) => [p[0], p[1]]).concat(extra.map((t) => ['Aggiunto da te', t])) }, { h3: 'Quanto pesa ogni ambito' }, { kv: PARTS.map(([l], i) => [l, `${weights[i]} su 100`]) });
+    if (vedi('cerca')) b.push({ h: 'Che cosa è stato cercato' }, { p: `“${asked}”` }, { kv: sc.params.filter((p) => !off[p[3]]).map((p) => [p[0], p[1]]).concat(raggio ? [['Raggio', `${raggio.km} km da ${raggio.citta}`]] : [], extra.map((t) => ['Aggiunto da te', t])) }, { h3: 'Quanto pesa ogni ambito' }, { kv: PARTS.map(([l], i) => [l, `${weights[i]} su 100`]) });
     if (vedi('conf')) b.push({ pag: true, h: 'Le aziende a confronto' }, { tab: { capo: ['Azienda', 'Sede', 'Fatturato', 'Stato', 'Affinità'], col: [0.27, 0.22, 0.22, 0.17, 0.12], dati: tenute.map((c) => [c.name, `${c.city}, ${c.land}`, c.rev, NOMI[c.st], String(c.s)]) } });
     if (vedi('una')) for (const c of tenute) b.push({ pag: true, h: c.name }, { p: c.profile, big: true }, { kv: [['Affinità con la ricerca', `${c.s} su 100`], ['Stato', NOMI[c.st]], ['Sede', `${c.city}, ${c.region}`], ['Fatturato', c.rev], ['Dipendenti', c.emp], ['Prodotti', c.prod]] }, { h3: 'Come proporsi' }, { p: c.angle }, { h3: 'Le prove, criterio per criterio' }, { li: prov(c).map((x) => (x.ok ? `${x.k}: ${x.v}. “${x.t}” (${x.src}, ${x.when})` : `${x.k}: ${x.v}. ${x.nc ? 'Non controllato' : 'Da confermare'}: ${x.t}`)) }, ...(c.signals.length ? [{ h3: 'Segnali' }, { li: c.signals.map((x) => `${x.d}: ${x.t} (${x.src})`) }] : []));
     try { await scarica({ file: 'SIFT-Argus-report-di-esempio.pdf', marca: 'Argus', tema: { punto: '#0a5d46', barra: '#a9c5bc' }, titolo, sotto: asked, asp: { ...asp, oggi: oggi(), perTesto: `Per ${asp.per}` }, meta: [`${tenute.length} aziende in lista`, 'Report di esempio, dalla demo'], blocchi: b, nota: 'Esempio dalla demo di SIFT: aziende, numeri e fonti sono inventati.', pagina: (i, n) => `Pagina ${i} di ${n}` }); say('PDF scaricato'); fatto({ t: titolo, d: 'Report in PDF pronto', rep: true, k: key, q: asked }); } catch { say('Il PDF non è partito. Riprova.'); }
@@ -174,7 +181,8 @@ export default function ArgusApp({ start, onTask = () => {}, onDeep = () => {}, 
             <form class="ax-box" onSubmit={submit}>
               <label class="sr" for="ax-q">Descrivi l’azienda che cerchi</label>
               <textarea id="ax-q" ref={field} rows={3} value={text} onInput={(e) => setText(e.currentTarget.value)} enterkeyhint="search" onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.currentTarget.blur(); submit(e); } }} placeholder="Per esempio: produttori di imballaggi compostabili nel Nord Italia, con fatturato tra 2 e 10 milioni…" />
-              <div class="ax-row end"><span class="ax-demo">Questa demo usa quattro ricerche già pronte: ti mostriamo la più vicina alla tua.</span><button class="ax-btn" disabled={!text.trim()}>Invia <Icon n="send" s={18} /></button></div>
+              {file.length > 0 && <ul class="ax-all">{file.map((f) => <li key={f.id}><Icon n="doc" s={17} /><span>{f.n} <small>{f.kb} KB</small></span><button type="button" class="ax-ic" aria-label={`Togli ${f.n}`} onClick={() => setFile((o) => o.filter((x) => x.id !== f.id))}><Icon n="x" s={16} /></button></li>)}</ul>}
+              <div class="ax-row end"><label class="ax-graf" title="Allega un file"><input type="file" multiple accept=".txt,.csv,.md,.pdf,.docx,.xlsx" onChange={allega} /><Icon n="graf" /><span class="sr">Allega un file</span></label><span class="ax-demo">Questa demo usa quattro ricerche già pronte: ti mostriamo la più vicina alla tua.{file.length > 0 && ' I file restano nel tuo browser: qui leggo solo testo e CSV.'}</span><button class="ax-btn" disabled={!text.trim() && !file.length}>Invia <Icon n="send" s={18} /></button></div>
             </form>
             <div class="ax-starts" role="group" aria-label="Oppure parti da qui">
               {ORDER.map((k) => <button type="button" key={k} title={SCENARIOS[k].hint} onClick={() => { setText(SCENARIOS[k].query); if (flow()) run(k, SCENARIOS[k].query, true); else field.current?.focus({ preventScroll: true }); }}><Icon n={IC[k]} s={18} /><b>{SCENARIOS[k].label}</b></button>)}
@@ -187,7 +195,7 @@ export default function ArgusApp({ start, onTask = () => {}, onDeep = () => {}, 
           <div class="ax-run">
             <header class="ax-top"><button type="button" class="ax-ic" aria-label="Torna all’inizio" onClick={() => go({ n: 'home' })}><Icon n="back" /></button>{cambia ? <form class="ax-nome" onSubmit={rinomina}><label class="sr" for="ax-n">Nome della ricerca</label><input id="ax-n" name="n" autofocus maxLength={70} defaultValue={titolo} onKeyDown={(e) => e.key === 'Escape' && setCambia(false)} /><button class="ax-ic" aria-label="Salva il nome"><Icon n="check" /></button></form> : <><h2>{titolo}</h2><button type="button" class="ax-ic pen" aria-label="Cambia nome alla ricerca" title="Cambia nome" onClick={() => setCambia(true)}><Icon n="pen" s={17} /></button></>}{step >= 5 && !cambia && <button type="button" class="ax-btn line" onClick={report}><Icon n="doc" s={18} /> Report</button>}</header>
             <div class="ax-chat">
-              <p class="ax-me">{asked}</p>
+              <div class="ax-me">{asked}{conFile.length > 0 && <ul class="ax-all">{conFile.map((f) => <li key={f.id}><Icon n="doc" s={17} /><span>{f.n} <small>{f.t ? 'letto' : 'non letto nella demo'}</small></span></li>)}</ul>}</div>
               <div class="ax-say ax-card"><p class="ax-capo"><i class="pt0" />Profilo pronto</p>
                 {near && <p class="ax-note">Questa demo usa ricerche già pronte: ti mostro la più vicina alla tua.</p>}
                 <blockquote>Ho capito così: {sc.got}</blockquote>
@@ -196,6 +204,8 @@ export default function ArgusApp({ start, onTask = () => {}, onDeep = () => {}, 
                   <dl class="ax-params">{sc.params.map(([k, v, o, id]) => <div key={k} class={off[id] ? 'off' : ''}><dt>{k}</dt><dd>{v}</dd><span>{off[id] ? 'tolto da te' : o === 'tu' ? 'detto da te' : 'dedotto da Argus'}</span>{id && id !== 'settore' ? <button type="button" class="ax-text" aria-label={`${off[id] ? 'Rimetti' : 'Togli'}: ${k}, ${v}`} onClick={() => togli(id)}>{off[id] ? 'Rimetti' : 'Togli'}</button> : <i />}</div>)}</dl>
                   {extra.length > 0 && <ul class="ax-ext">{extra.map((t) => <li key={t}><b>{t}</b><span>aggiunto da te</span><button type="button" class="ax-text" aria-label={`Togli: ${t}`} onClick={() => setExtra((o) => o.filter((x) => x !== t))}>Togli</button></li>)}</ul>}
                   <form class="ax-agg" onSubmit={(e) => { e.preventDefault(); if (aggiungi(nuovo) == null) say('Scrivi almeno una parola, diversa da quelle già inserite'); }}><label for="ax-x">Aggiungi un criterio</label><div><input id="ax-x" autocomplete="off" maxLength={60} value={nuovo} onInput={(e) => setNuovo(e.currentTarget.value)} placeholder="Per esempio: conto terzi" /><button class="ax-btn line" disabled={!nuovo.trim()}><Icon n="plus" s={18} /> Aggiungi</button></div></form>
+                  <div class="ax-zona"><h3>Dove cercare</h3><div class="ax-seg" role="group" aria-label="Zona"><button type="button" aria-pressed={!raggio} onClick={() => setRaggio(null)}>Area</button><button type="button" aria-pressed={!!raggio} onClick={() => !raggio && setRaggio({ citta: pool[0].city, km: 150 })}>Raggio</button></div>
+                    {raggio ? <Suspense fallback={<p class="ax-wait" role="status">Apro la mappa</p>}><Raggio tutte={sc.companies} items={pool} v={raggio} set={setRaggio} open={(id) => open(pool.find((c) => c.id === id))} /></Suspense> : <p>{sc.params.find((p) => p[3] === 'dove')?.[1]}</p>}</div>
                   <div class="ax-modi" role="group" aria-label="Tipo di ricerca">{MODI.map((m) => <button type="button" key={m[0]} title={m[2]} onClick={() => modo(m)}>{m[1]}</button>)}</div>
                   <label class="ax-sel"><span>Selettività <b>{min >= 75 ? 'Stretta' : min >= 50 ? 'Media' : 'Larga'}</b></span><input type="range" min="0" max="90" step="5" value={min} style={{ '--v': min / 90 }} aria-valuetext={`Affinità da ${min}`} onInput={(e) => setMin(+e.currentTarget.value)} /><small>{min ? `Tiene le aziende con affinità da ${min}: ${live.length} su ${ranked.length}` : 'Tiene tutte le aziende, anche le più lontane'}</small></label>
                   <h3>Quanto pesa ogni ambito</h3>
@@ -227,7 +237,7 @@ export default function ArgusApp({ start, onTask = () => {}, onDeep = () => {}, 
                         <Vote c={c} votes={votes} vote={vote} sim={sim === c.id} simile={() => { setSim(sim === c.id ? null : c.id); setAll(true); }} />
                       </li>
                     ))}
-                    {!live.length && <li class="none">Nessuna azienda con questi filtri. <button type="button" class="ax-text" onClick={() => { setMin(0); setFil('tutte'); }}>Togli il filtro</button></li>}
+                    {!live.length && <li class="none">Nessuna azienda con questi filtri. <button type="button" class="ax-text" onClick={() => { setMin(0); setFil('tutte'); setRaggio(null); }}>Togli il filtro</button></li>}
                   </ul>
                   <div class="ax-bar">
                     <span>Le preferite vanno in testa, le scartate in fondo.</span>
@@ -303,7 +313,7 @@ export default function ArgusApp({ start, onTask = () => {}, onDeep = () => {}, 
                 <h2>{titolo}</h2><p class="q">“{asked}”</p>
                 {vedi('breve') && <><dl><div><dt>Aziende lette</dt><dd>{sc.read}</dd></div><div><dt>In lista</dt><dd>{tenute.length}</dd></div><div><dt>Adatte</dt><dd>{tenute.filter((c) => c.st === 'si').length}</dd></div><div><dt>Affinità media</dt><dd>{tenute.length ? Math.round(tenute.reduce((a, c) => a + c.s, 0) / tenute.length) : 0}</dd></div></dl>
                   <h3>In breve</h3>{prima && <p>La più vicina alla richiesta è {prima.name}, con affinità {prima.s}. {prima.why}</p>}</>}
-                {vedi('cerca') && <><h3>Che cosa è stato cercato</h3><ul>{sc.params.filter((p) => !off[p[3]]).map((p) => <li key={p[0]}>{p[0]}: {p[1]}</li>)}{extra.map((t) => <li key={t}>Aggiunto da te: {t}</li>)}</ul></>}
+                {vedi('cerca') && <><h3>Che cosa è stato cercato</h3><ul>{sc.params.filter((p) => !off[p[3]]).map((p) => <li key={p[0]}>{p[0]}: {p[1]}</li>)}{raggio && <li>Raggio: {raggio.km} km da {raggio.citta}</li>}{extra.map((t) => <li key={t}>Aggiunto da te: {t}</li>)}</ul></>}
                 {vedi('conf') && <><h3>Le aziende a confronto</h3><div class="ax-tab"><table><thead><tr><th>Azienda</th><th>Sede</th><th>Fatturato</th><th>Stato</th><th>Affinità</th></tr></thead><tbody>{tenute.map((c) => <tr key={c.id}><th scope="row">{c.name}</th><td>{c.city}</td><td>{c.rev}</td><td>{NOMI[c.st]}</td><td>{c.s}</td></tr>)}</tbody></table></div></>}
                 {vedi('una') && tenute.map((c) => <section key={c.id}><h3>{c.name}</h3><p>{c.angle}</p>{c.st !== 'si' && <p class="q">{NOMI[c.st]}: {prov(c).find((x) => !x.ok)?.t || c.check[0]}</p>}</section>)}
               </article></div></>) : (<><h2>Report</h2><p>Il report nasce da una ricerca. Fanne una e poi torna qui.</p><button type="button" class="ax-btn" onClick={() => go({ n: 'home' })}>Inizia una ricerca</button></>)}

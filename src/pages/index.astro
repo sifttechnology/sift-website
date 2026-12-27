@@ -16,6 +16,7 @@ import Partenze from '../components/Partenze.astro';
 import Fonti from '../components/Fonti.astro';
 import ArgusPeek from '../components/ArgusPeek.astro';
 import LynxSheet from '../components/LynxSheet.astro';
+import Confronto from '../components/Confronto.astro';
 import Ore from '../components/Ore.astro';
 
 const motto = ['We build', 'intelligence'];
@@ -27,13 +28,10 @@ const tracce = [
   { src: 'Commercio estero', pre: 'Prime spedizioni ', hot: 'in Germania', post: '' },
 ];
 const cambi = [
-  { what: 'Business intelligence', fig: 'nodi', before: 'Dati cercati a mano, con le sole fonti disponibili.', after: 'SIFT raccoglie i dati, li verifica e li collega.' },
-  { what: 'Semplicità d’uso', fig: 'parole', before: 'Cruscotti pieni di numeri da interpretare.', after: 'Una risposta in parole chiare, e una chat a cui fare domande.' },
-  { what: 'Lead generation', fig: 'scelta', before: 'Tanti contatti, senza un criterio.', after: 'Solo aziende vicine a quello che hai chiesto, con il motivo.' },
+  { what: 'Business intelligence', fig: 'fonti', before: 'Dati cercati a mano, con le sole fonti disponibili.', after: 'SIFT raccoglie i dati, li verifica e li collega.' },
+  { what: 'Semplicità d’uso', fig: 'numeri', before: 'Cruscotti pieni di numeri da interpretare.', after: 'Una risposta in parole chiare, e una chat a cui fare domande.' },
+  { what: 'Lead generation', fig: 'elenco', before: 'Tanti contatti, senza un criterio.', after: 'Solo aziende vicine a quello che hai chiesto, con il motivo.' },
 ];
-// Le figure del confronto: a sinistra il modo tradizionale, a destra gli stessi segni messi in ordine da SIFT
-const punti = [[14, 20], [52, 58], [88, 14], [120, 50], [30, 76], [146, 22], [160, 72], [98, 80]];
-const griglia = Array.from({ length: 24 }, (_, i) => [12 + (i % 8) * 22, 18 + Math.floor(i / 8) * 28]);
 ---
 <Base title="SIFT | We build intelligence" description="SIFT porta alla luce informazioni ufficiali e affidabili sulle aziende, per le tue scelte strategiche e commerciali. Con Argus trovi le aziende, con Lynx le conosci a fondo.">
   <script is:inline type="application/ld+json" set:html={JSON.stringify(azienda)} />
@@ -77,25 +75,18 @@ const griglia = Array.from({ length: 24 }, (_, i) => [12 + (i % 8) * 22, 18 + Ma
             <dt>{c.what}</dt>
             <dd class="prima">
               <span class="et">Il modo tradizionale</span>
-              <svg viewBox="0 0 176 92" aria-hidden="true">
-                {c.fig === 'nodi' && punti.map(([x, y]) => <circle cx={x} cy={y} r="5" />)}
-                {c.fig === 'parole' && [34, 58, 22, 70, 46, 82, 30, 62, 40, 74].map((h, i) => <rect x={6 + i * 17} y={88 - h} width="10" height={h} rx="2" />)}
-                {c.fig === 'scelta' && griglia.map(([x, y]) => <circle cx={x} cy={y} r="6" />)}
-              </svg>
+              <Confronto fig={c.fig} lato="prima" />
               <p>{c.before}</p>
             </dd>
             <dd class="dopo">
               <span class="et">Il modo SIFT</span>
-              <svg viewBox="0 0 176 92" aria-hidden="true">
-                {c.fig === 'nodi' && <><path class="filo" pathLength="1" d={`M${punti[0]}L${punti[1]}L${punti[2]}L${punti[3]}L${punti[5]}M${punti[4]}L${punti[1]}L${punti[7]}L${punti[3]}L${punti[6]}`} />{punti.map(([x, y]) => <circle cx={x} cy={y} r="6" />)}</>}
-                {c.fig === 'parole' && <><path class="bolla" d="M14 8H162a10 10 0 0 1 10 10V56a10 10 0 0 1-10 10H46L28 84V66H14A10 10 0 0 1 4 56V18A10 10 0 0 1 14 8Z" /><path class="filo" pathLength="1" d="M22 27H150" /><path class="filo" pathLength="1" d="M22 46H108" /></>}
-                {c.fig === 'scelta' && griglia.map(([x, y], i) => [3, 10, 20].includes(i) ? <g class="ok"><circle cx={x} cy={y} r="12" /><path d={`M${x - 5} ${y}l4 4 7-8`} /></g> : <circle class="via" cx={x} cy={y} r="4" />)}
-              </svg>
+              <Confronto fig={c.fig} lato="dopo" />
               <p>{c.after}</p>
             </dd>
           </div>
         ))}
       </dl>
+      <p class="nota cf-n">Gli esempi usano dati inventati.</p>
     </div>
   </section>
 
@@ -168,14 +159,13 @@ const griglia = Array.from({ length: 24 }, (_, i) => [12 + (i % 8) * 22, 18 + Ma
   .cambi dl { margin-top: clamp(2.5rem, 7vh, 5rem); }
   .testa, .cambio { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 5fr); gap: 0 2vw; }
   .testa { font-size: var(--t-3); font-weight: 600; color: var(--soft); padding-bottom: 1rem; } .testa span:nth-child(2) { padding-left: 1.75rem; } .testa .noi { color: var(--smeraldo); padding-left: 2rem; }
+  .cf-n { margin-top: 1rem; color: var(--soft); }
   .cambio { padding-block: 1rem; border-top: 1px solid var(--line); align-items: stretch; --s: clamp(0, var(--p) * 1.7 - .6, 1); }
   .cambio dt { font-size: var(--t-2); line-height: 1.08; letter-spacing: -.028em; font-weight: 600; font-stretch: 108%; padding-top: 1.5rem; }
-  .cambio dd { margin: 0; border-radius: 20px; padding: 1.75rem; display: flex; flex-direction: column; gap: 1.25rem; } .cambio .et { display: none; font-weight: 600; } .cambio svg { width: 11rem; height: auto; overflow: visible; }
-  .prima { border: 1.5px dashed #9db8ae; color: var(--soft); } .prima p { font-size: 1.15rem; line-height: 1.4; } .prima svg { fill: #a9c1b8; }
+  .cambio dd { margin: 0; border-radius: 20px; padding: 1.75rem; display: flex; flex-direction: column; gap: 1.25rem; } .cambio .et { display: none; font-weight: 600; }
+  .prima { border: 1.5px dashed #9db8ae; color: var(--soft); } .prima p { font-size: 1.15rem; line-height: 1.4; }
   /* Il pannello SIFT entra da sinistra, sopra il modo di prima, e i segni si mettono in ordine */
   .dopo { background: var(--smeraldo); color: var(--carta); padding: 2rem !important; transform: translateX(calc((1 - var(--s)) * -7%)); opacity: calc(.25 + var(--s) * .75); } .dopo p { font-size: clamp(1.45rem, 2.1vw, 2.1rem); line-height: 1.15; letter-spacing: -.022em; font-weight: 580; font-stretch: 108%; text-wrap: balance; }
-  .dopo svg { fill: var(--menta); } .filo { fill: none; stroke: var(--menta); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - clamp(0, var(--p) * 2.4 - 1.4, 1)); } .bolla { fill: rgb(247 252 250 / .13); } .bolla ~ .filo { stroke-width: 6; }
-  .via { opacity: .32; } .ok path { fill: none; stroke: #06291f; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; } .ok { transform-box: fill-box; transform-origin: center; transform: scale(calc(.4 + clamp(0, var(--p) * 2.4 - 1.4, 1) * .6)); }
 
   .p-argus { padding-block: clamp(5.5rem, 13vh, 8rem) clamp(4.5rem, 11vh, 7rem); }
   .p-text { display: flex; flex-direction: column; align-items: center; text-align: center; } .p-text .lead { max-width: 33em; }
@@ -196,7 +186,7 @@ const griglia = Array.from({ length: 24 }, (_, i) => [12 + (i % 8) * 22, 18 + Ma
     .tracce-in { gap: 1.5rem; }
     .tracce h2 { font-size: 2rem; }
     .tracce li { grid-template-columns: 1fr; gap: .1rem; padding: .6rem 0; font-size: 1.1rem; }
-    .testa { display: none; } .cambio { grid-template-columns: minmax(0, 1fr); gap: .75rem; padding-block: 2rem; } .cambio dt { font-size: 2rem; padding: 0 0 .5rem; } .cambio .et { display: block; } .cambio dd { padding: 1.25rem !important; gap: .9rem; } .prima { display: grid !important; grid-template-columns: 1fr 6.5rem; align-items: center; } .prima p { grid-column: 1; } .prima svg { width: 100% !important; grid-column: 2; grid-row: 1 / span 2; } .dopo { transform: translateY(calc((1 - var(--s)) * -2.5rem)); } .dopo .et { color: var(--menta); } .dopo p { font-size: 1.55rem; }
+    .testa { display: none; } .cambio { grid-template-columns: minmax(0, 1fr); gap: .75rem; padding-block: 2rem; } .cambio dt { font-size: 2rem; padding: 0 0 .5rem; } .cambio .et { display: block; } .cambio dd { padding: 1.25rem !important; gap: .9rem; } .dopo { transform: translateY(calc((1 - var(--s)) * -2.5rem)); } .dopo .et { color: var(--menta); } .dopo p { font-size: 1.55rem; }
     .hero-foot .actions { width: 100%; }
   }
   @media (max-width: 480px) { .hero-foot .btn { flex: 1; padding-inline: 1rem; } }
