@@ -12,3 +12,5 @@
 .sl-w p { margin-top: 1.1rem; color: var(--soft); min-height: 2.5em; } .sl-w p b { color: var(--menta); font-weight: 600; } .sl-w p button { background: none; border: 0; padding: .3rem 0; color: var(--carta); text-decoration: underline; text-underline-offset: .25em; }
 @media (max-width: 900px) { .sl { grid-template-columns: minmax(0, 1fr); } .sl-w { position: static; } }
 @media (max-width: 560px) { .sl-list li { grid-template-columns: 2.7rem 1fr auto; gap: .6rem; } .sl-s { font-size: 1.7rem; } .sl-d { display: none; } .sl-b { gap: .3rem; } .sl-b button { width: 44px; height: 44px; } .sl-t span { font-size: .95rem; } }
+
+@media (max-width: 480px) { .sl-t > * { white-space: normal; overflow: visible; } }

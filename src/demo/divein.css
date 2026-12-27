@@ -57,3 +57,6 @@
 }
 @media (max-width: 359px) { .dv-tabs button span { font-size: 0; } .dv-tabs b { font-size: 1.1rem; } .lx-fold .in { inset: 25% 8% 5%; } .lx-fold b { font-size: .92rem; } .lx-fold i { font-size: .85rem; } .lx-hero .id { gap: .8rem; } }
 @media (min-width: 761px) and (min-height: 501px) { .ax:has(.ax-dock) .ax-toast { bottom: 8.4rem; } }
+
+@media (max-width: 380px) { .dv-tabs button { padding-inline: .4rem; gap: .45rem; font-size: .78rem; } }
+@media (max-width: 374px) { html[lang='en'] .dv-tabs button span { white-space: normal; } }

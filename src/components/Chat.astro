@@ -28,7 +28,7 @@ const prova = !!process.env.SITO_PROVA;
   // Nella demo sul telefono il posto in basso serve ai comandi
   const stretto = () => !!document.querySelector('.dive') && innerWidth < 900;
   const mostra = (v: boolean, testo?: string) => { const c = riquadro(); if (!c) return; const box = c.querySelector<HTMLElement>('.chat-box')!, n = c.querySelector<HTMLElement>('[data-chat-n]')!; if (testo) n.textContent = n.dataset[testo]!; box.hidden = !v; c.querySelector<HTMLElement>('.chat-b')!.hidden = v; c.hidden = false; sistema(); if (v) box.focus({ preventScroll: true }); };
-  const sistema = () => { const c = riquadro(); if (!c) return; const box = c.querySelector<HTMLElement>('.chat-box')!; c.hidden = box.hidden && (stato === 'si' || stretto()); c.classList.toggle('via', box.hidden && scrollY < innerHeight * .45 && document.body.offsetHeight > innerHeight * 1.8); };
+  const sistema = () => { const c = riquadro(); if (!c) return; const box = c.querySelector<HTMLElement>('.chat-box')!; c.hidden = box.hidden && (stato === 'si' || stretto()); c.classList.toggle('via', box.hidden && (scrollY < innerHeight * .45 || scrollY + innerHeight > document.documentElement.scrollHeight - 140) && document.body.offsetHeight > innerHeight * 1.8); };
   const apriCrisp = () => { w.$crisp.push(['do', 'chat:show']); w.$crisp.push(['do', 'chat:open']); };
   function carica(apri: boolean) {
     const c = riquadro()!; stato = 'carica'; w.$crisp = []; w.CRISP_WEBSITE_ID = c.dataset.chat; w.CRISP_RUNTIME_CONFIG = { locale: document.documentElement.lang };

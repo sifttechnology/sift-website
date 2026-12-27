@@ -117,6 +117,7 @@ html:is([data-tone='chiaro'], [data-tone='avorio']) .nav-cta { background: var(-
 .linkish { background: none; border: 0; padding: .3rem 0; color: #a5edd2; text-decoration: underline; text-underline-offset: .3em; }
 .linkish:hover { color: #fff; }
 @media (max-width: 900px) { .foot-top { grid-template-columns: 1fr 1fr; } .foot-top > :first-child { grid-column: 1 / -1; } }
+@media (max-width: 900px) { .foot li a, .foot li button { display: inline-block; padding-block: .62rem; } .foot-legal { padding-bottom: 4.5rem; } }
 @media (max-width: 560px) { .foot-top > :nth-child(3) { grid-column: 1 / -1; order: 9; } .foot li a, .foot li button { padding: .62rem 0; } .foot-legal .linkish { padding: .7rem 0; } }
 
 dialog.cookie { border: 0; border-radius: 20px; padding: clamp(1.5rem, 4vw, 2.5rem); width: min(33rem, calc(100vw - 2rem)); margin: auto; background: var(--carta); color: var(--notte); box-shadow: 0 30px 80px -20px rgb(3 25 19 / .55); }

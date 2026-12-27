@@ -28,6 +28,7 @@ const max = Math.max(...d.revenue.map((r) => r.v));
   header { display: flex; gap: 1.1rem; align-items: center; } header p { color: #6b675e; }
   .mono { flex: none; display: grid; place-items: center; width: 4rem; height: 4rem; border-radius: 12px; background: #d5eef0; color: #2d4a46; font-weight: 600; font-size: 1.15rem; }
   mark { background: #d9f3e4; color: #11573f; border-radius: 5px; padding: .05rem .45rem; white-space: nowrap; }
+  @media (max-width: 380px) { mark { white-space: normal; } header > div { min-width: 0; } }
   h3 { font-family: inherit; font-stretch: 100%; font-size: clamp(1.6rem, 2.4vw, 2.2rem); font-weight: 650; letter-spacing: -.035em; line-height: 1.1; }
   .kpi { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 1rem; margin-top: 1.75rem; padding: 1.2rem 1.3rem; background: #f3f2ee; border-radius: 14px; }
   dt { color: #6b675e; font-size: .95rem; } dd { margin: 0; font-size: clamp(1.3rem, 2vw, 1.8rem); font-weight: 620; letter-spacing: -.03em; }
