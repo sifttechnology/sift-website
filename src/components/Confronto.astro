@@ -1,21 +1,22 @@
 ---
-// Le figure del confronto non sono disegni: a sinistra il materiale come arriva, a destra come lo consegna SIFT. Dati inventati.
+// Le grafiche del confronto: tre coppie fatte con lo stesso segno. A sinistra il segno è sparso, a destra ha trovato il suo ordine.
 const { fig, lato } = Astro.props;
-const file = ['visura_2025.pdf', 'bilancio_def_v3.pdf', 'elenco espositori.xlsx', 'appunti telefonata.docx'];
-const celle = [['Ricavi', '32.140', '28.915', '27.302'], ['EBITDA %', '9,4', '8,8', '9,1'], ['PFN/PN', '0,61', '0,72', '0,70'], ['Rot. mag.', '5,2', '6,9', '7,3']];
-const nomi = ['Fibralta', 'Orto Lario', 'Emmelinea', 'Molino del Sile', 'Alpinform', 'Dolomia Latte', 'Lagunare Imballi', 'Pastificio Reno', 'Kernwerk Verpackung', 'Riviera Conserve'];
-const tenute = [['Molino del Sile', 'cerca quattro tecnici'], ['Dolomia Latte', 'rinnova gli impianti'], ['Pastificio Reno', 'esporta in tre nuovi paesi']];
+const dopo = lato === 'dopo', W = dopo ? 440 : 300, H = 132, n = (x) => +x.toFixed(1);
+// 1. Le fonti: nove linee che si perdono, poi nove linee che entrano nello stesso fascio
+const linee = Array.from({ length: 9 }, (_, i) => { const y = 6 + i * 15; if (!dopo) { const f = [118, 210, 74, 168, 246, 96, 190, 142, 60][i], d = [5, 16, 8, -18, 6, 20, -14, 4, -6][i]; return `M0 ${y}H${f * 0.45}C${n(f * 0.7)} ${y} ${n(f * 0.75)} ${y + d} ${f} ${y + d}`; } const a = 66 + (i - 4) * 5.5; return `M0 ${y}H60C150 ${y} 150 ${a} 240 ${a}H${W}`; });
+// 2. I cruscotti: tante barre tutte uguali, poi due voci che si parlano
+const barre = Array.from({ length: 38 }, (_, i) => { const h = 22 + Math.abs(Math.sin(i * 1.9) * 62 + Math.cos(i * 0.83) * 42); return [i * 8, n(Math.min(h, 126))]; });
+// 3. I contatti: punti tutti uguali, poi crescono quanto più sono vicini a quello che hai chiesto
+const punti = []; for (let y = 6; y < H; y += 12) for (let x = 6; x < W; x += 12) { const d = Math.hypot(x - 306, y - 66); punti.push([x, y, dopo ? n(Math.max(0.9, 5.6 * Math.exp(-((d / 86) ** 2)))) : 1.7, dopo && d < 56]); }
 ---
-<div class:list={['fg', fig, lato]} aria-hidden="true">
-  {lato === 'prima' && fig === 'fonti' && <ul>{file.map((x) => <li>{x}</li>)}</ul>}
-  {lato === 'dopo' && fig === 'fonti' && <><blockquote>Fattura 32 milioni<sup>1</sup> e cerca quattro tecnici<sup>2</sup>: la produzione sta crescendo.</blockquote><ol><li>Bilancio 2025, Registro imprese</li><li>Annuncio di lavoro, 4 dic 2026</li></ol></>}
-  {lato === 'prima' && fig === 'numeri' && <table>{celle.map((r) => <tr>{r.map((x) => <td>{x}</td>)}</tr>)}</table>}
-  {lato === 'dopo' && fig === 'numeri' && <><p class="d">Ha i soldi per comprare una linea nuova?</p><blockquote>Sì. I ricavi salgono e il debito scende. Ma il magazzino gira più piano: chiedi perché.</blockquote></>}
-  {lato === 'prima' && fig === 'elenco' && <p>{nomi.join(', ')}…</p>}
-  {lato === 'dopo' && fig === 'elenco' && <dl>{tenute.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}</dl>}
-</div>
+<svg class:list={['fg', lato]} viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+  {fig === 'fonti' && linee.map((d) => <path d={d} />)}
+  {fig === 'numeri' && !dopo && barre.map(([x, h]) => <rect x={x} y={H - h} width="4" height={h} />)}
+  {fig === 'numeri' && dopo && <><path class="v" d="M24 8H196A24 24 0 0 1 220 32V60A24 24 0 0 1 196 84H52L28 104V84H24A24 24 0 0 1 0 60V32A24 24 0 0 1 24 8Z" /><path class="p" d="M212 40H416A24 24 0 0 1 440 64V88A24 24 0 0 1 416 112H412V130L388 112H212A24 24 0 0 1 188 88V64A24 24 0 0 1 212 40Z" /></>}
+  {fig === 'elenco' && punti.map(([x, y, r, k]) => <circle cx={x} cy={y} r={r} class={k ? 'k' : undefined} />)}
+</svg>
 <style>
-  .fg { font-size: 1rem; line-height: 1.45; } .fg :is(ul, ol, dl, table, blockquote, p) { margin: 0; padding: 0; } .fg :is(ul, ol) { list-style: none; }
-  .prima { color: #5b736a; } .prima li { border-bottom: 1px solid #cbdbd4; padding: .28rem 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .prima table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } .prima td { border: 1px solid #cbdbd4; padding: .2rem .45rem; text-align: right; } .prima td:first-child { text-align: left; } .prima.elenco p { font-size: 1rem; }
-  .dopo { color: var(--carta); border-bottom: 1px solid rgb(247 252 250 / .28); padding-bottom: 1.25rem; } .dopo blockquote { font-size: 1.1rem; } .dopo sup { color: var(--menta); font-weight: 650; margin-left: .1em; line-height: 0; } .dopo ol { counter-reset: f; margin-top: .6rem; font-size: .95rem; color: #c3ddd3; } .dopo ol li { counter-increment: f; } .dopo ol li::before { content: counter(f) '  '; color: var(--menta); font-weight: 650; white-space: pre; } .dopo .d { color: var(--menta); margin-bottom: .35rem; font-weight: 580; } .dopo dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; padding: .32rem 0; } .dopo dl div + div { border-top: 1px solid rgb(247 252 250 / .18); } .dopo dt { font-weight: 620; } .dopo dd { margin: 0; color: #c3ddd3; }
+  .fg { display: block; width: 100%; height: auto; fill: none; overflow: visible; }
+  .prima { stroke: #8fada1; stroke-width: 2.4; stroke-linecap: round; } .prima rect { fill: #a9c1b8; stroke: none; } .prima circle { fill: #8fada1; stroke: none; }
+  .dopo { stroke: var(--menta); stroke-width: 2.8; margin-bottom: .4rem; } .dopo .v { stroke: rgb(247 252 250 / .7); stroke-width: 2; } .dopo .p { fill: var(--menta); stroke: none; } .dopo circle { fill: rgb(247 252 250 / .5); stroke: none; } .dopo .k { fill: var(--menta); }
 </style>

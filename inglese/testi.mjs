@@ -22,7 +22,7 @@ export const TESTI = {
     ["src: 'Annuncio di lavoro', pre: 'Cerca ', hot: 'dodici tecnici', post: ', tutti per il turno di notte'", "src: 'Job ad', pre: 'Hiring ', hot: 'twelve technicians', post: ', all for the night shift'"],
     ["src: 'Bilancio 2025', pre: 'Scorte ', hot: 'raddoppiate', post: ' in un anno'", "src: '2025 accounts', pre: 'Stock ', hot: 'doubled', post: ' in one year'"],
     ["src: 'Commercio estero', pre: 'Prime spedizioni ', hot: 'in Germania', post: ''", "src: 'Foreign trade', pre: 'First shipments ', hot: 'to Germany', post: ''"],
-    ['Gli esempi usano dati inventati.', 'The examples use invented data.'], ['Dati cercati a mano, con le sole fonti disponibili.', 'Manual searches, using whatever sources are to hand.'], ['SIFT raccoglie i dati, li verifica e li collega.', 'SIFT gathers the data, checks it and connects it.'],
+    ['Dati cercati a mano, con le sole fonti disponibili.', 'Manual searches, using whatever sources are to hand.'], ['SIFT raccoglie i dati, li verifica e li collega.', 'SIFT gathers the data, checks it and connects it.'],
     ['Semplicità d’uso', 'Ease of use'], ['Cruscotti pieni di numeri da interpretare.', 'Dashboards full of numbers to interpret.'], ['Una risposta in parole chiare, e una chat a cui fare domande.', 'An answer in plain words, and a chat you can put questions to.'],
     ['Tanti contatti, senza un criterio.', 'Plenty of contacts, with no criteria.'], ['Solo aziende vicine a quello che hai chiesto, con il motivo.', 'Only companies close to what you asked for, with the reason.'],
     ['Portiamo alla luce informazioni ufficiali e affidabili, anche le più difficili da trovare, per le tue scelte strategiche e commerciali.', 'We uncover official, reliable information, even the hardest to find, for your strategic and commercial decisions.'],
@@ -45,13 +45,6 @@ export const TESTI = {
   'components/Chat.astro': [
     PARLA, ['aria-label="Chiudi"', 'aria-label="Close"'], ['Apro la chat…', 'Opening the chat…'], ['La chat non si è aperta. Scrivici per email: rispondiamo entro un giorno lavorativo.', 'The chat didn’t open. Write to us by email: we reply within one working day.'],
     ['Nell’anteprima la chat resta spenta. Si apre sul sito online.', 'The chat stays off in the preview. It opens on the live site.'], ['La chat è un servizio di Crisp e si carica solo se la apri.', 'The chat is a Crisp service and only loads if you open it.'], ['Preferisci l’email?', 'Prefer email?'],
-  ],
-  'components/Confronto.astro': [
-    ["'visura_2025.pdf', 'bilancio_def_v3.pdf', 'elenco espositori.xlsx', 'appunti telefonata.docx'", "'register_2025.pdf', 'accounts_final_v3.pdf', 'exhibitor list.xlsx', 'phone call notes.docx'"],
-    ["['Ricavi', '32.140', '28.915', '27.302'], ['EBITDA %', '9,4', '8,8', '9,1'], ['PFN/PN', '0,61', '0,72', '0,70'], ['Rot. mag.', '5,2', '6,9', '7,3']", "['Revenue', '32,140', '28,915', '27,302'], ['EBITDA %', '9.4', '8.8', '9.1'], ['Net debt/eq.', '0.61', '0.72', '0.70'], ['Stock turns', '5.2', '6.9', '7.3']"],
-    ["'cerca quattro tecnici'", "'hiring four technicians'"], ["'rinnova gli impianti'", "'renewing its equipment'"], ["'esporta in tre nuovi paesi'", "'exporting to three new countries'"],
-    ['Fattura 32 milioni<sup>1</sup> e cerca quattro tecnici<sup>2</sup>: la produzione sta crescendo.', 'It has 32 million in revenue<sup>1</sup> and is hiring four technicians<sup>2</sup>: production is growing.'], ['Bilancio 2025, Registro imprese', '2025 accounts, business register'], ['Annuncio di lavoro, 4 dic 2026', 'Job ad, 4 Dec 2026'],
-    ['Ha i soldi per comprare una linea nuova?', 'Can they afford a new line?'], ['Sì. I ricavi salgono e il debito scende. Ma il magazzino gira più piano: chiedi perché.', 'Yes. Revenue is up and debt is down. But stock is turning more slowly: ask why.'],
   ],
   'components/Fonti.astro': [
     ['Registro imprese', 'Business register'], ['Bilancio depositato il 30 settembre 2026', 'Accounts filed on 30 September 2026'], ['Ricavi delle vendite: 32.140.000 €', 'Sales revenue: €32,140,000'],
