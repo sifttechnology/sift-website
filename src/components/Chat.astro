@@ -4,7 +4,7 @@
 import { CHAT } from '../data/chat.mjs';
 const prova = !!process.env.SITO_PROVA;
 ---
-{CHAT && <aside class="chat tone tone-chiaro" data-chat={CHAT} data-prova={prova ? '1' : undefined} data-ciao="Ciao, sono Alessandro Bellucco, founder di SIFT. Che aziende stai cercando, o quale vuoi conoscere meglio? Scrivimi qui: ti rispondo entro un giorno lavorativo." data-lenis-prevent>
+{CHAT && <aside class="chat tone tone-chiaro" data-chat={CHAT} data-prova={prova ? '1' : undefined} data-ciao="Ciao, sono Alessandro Bellucco, founder di SIFT. Che aziende stai cercando, o quale vuoi conoscere meglio?" data-lenis-prevent>
   <div class="chat-box" id="chat-box" role="dialog" aria-labelledby="chat-t" tabindex="-1" hidden>
     <div class="chat-h"><h2 id="chat-t">Parla con il founder</h2><button type="button" data-chat-via aria-label="Chiudi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></div>
     <p role="status" data-chat-n data-apro="Apro la chat…" data-no="La chat non si è aperta. Scrivici per email: rispondiamo entro un giorno lavorativo." data-provano="Nell’anteprima la chat resta spenta. Si apre sul sito online."></p>
