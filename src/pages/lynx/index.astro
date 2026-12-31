@@ -15,8 +15,14 @@ const lega = COMPANIES.filter((c) => c.id !== d.id).map((c) => { const r = c.rel
 const lato = { 'Bassi Quadri': [-14, 30, 'end'], 'Fonderia Leogra': [14, 34, 'start'], Rosterwerk: [-16, -4, 'end'], 'Torrefazione Sorgente': [16, -12, 'start'] };
 const frase = [['Ha chiuso il 2025 con 18,3 milioni di fatturato', 1], [', vende all’estero il 78% di quello che produce', 3], [', sta costruendo un magazzino automatico', 5], [' e cerca un responsabile automazione', 4], ['.', 0]];
 const fonti = frase.filter((f) => f[1]).map((f) => d.sources.find((s) => s.n === f[1]));
+const prodotto = {
+  '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Lynx', alternateName: ['SIFT Lynx', 'Lynx by SIFT'], url: 'https://www.sifttechnology.com/lynx/', applicationCategory: 'BusinessApplication', operatingSystem: 'Web',
+  description: 'Scrivi il nome di un’azienda e ricevi un dossier interattivo in nove sezioni: prodotti, mercati, segnali, dogana e bilanci, con le fonti.',
+  brand: { '@type': 'Brand', name: 'SIFT Technology' }, publisher: { '@type': 'Organization', name: 'SIFT Technology', url: 'https://www.sifttechnology.com/' },
+};
 ---
-<Base title="SIFT Lynx: il dossier completo di un’azienda" description="Scrivi il nome di un’azienda e ricevi un dossier interattivo in nove sezioni: prodotti, mercati, segnali, dogana e bilanci, con le fonti." tone="avorio">
+<Base title="Lynx: il dossier completo di un’azienda | SIFT" description="Scrivi il nome di un’azienda e ricevi un dossier interattivo in nove sezioni: prodotti, mercati, segnali, dogana e bilanci, con le fonti." tone="avorio">
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(prodotto)} />
   <section class="tone tone-avorio hero" data-scene="lynxHero" data-tone="avorio">
     <div class="wrap">
       <div class="spot" data-spot aria-hidden="true"></div>

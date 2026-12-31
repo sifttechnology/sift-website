@@ -19,8 +19,14 @@ const dubbi = list.filter((c) => c.check.length).slice(0, 3);
 const top = list[0];
 const crm = [`Azienda: ${top.name}`, `Sede: ${top.city}, ${top.region}`, `Affinità: ${top.s}/100`, `Perché: ${top.why}`, `Primo passo: ${top.angle}`].join('\n');
 const usi = { clienti: 'Descrivi il tuo cliente migliore. Argus cerca chi gli somiglia e chi sta per aver bisogno di te.', fornitori: 'Trova chi produce davvero quello che ti serve, e vedi subito quali certificazioni sono da confermare.', concorrenti: 'Vedi chi fa quello che fai tu, dove lavora e che cosa sta cambiando.', distributori: 'Entra in un mercato nuovo con chi ha già clienti e assistenza sul posto.' };
+const prodotto = {
+  '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Argus', alternateName: ['SIFT Argus', 'Argus by SIFT'], url: 'https://www.sifttechnology.com/argus/', applicationCategory: 'BusinessApplication', operatingSystem: 'Web',
+  description: 'Scrivi chi cerchi a parole tue: Argus legge il mercato e ti dà una lista ordinata per affinità, con il motivo e la fonte di ogni azienda.',
+  brand: { '@type': 'Brand', name: 'SIFT Technology' }, publisher: { '@type': 'Organization', name: 'SIFT Technology', url: 'https://www.sifttechnology.com/' },
+};
 ---
-<Base title="SIFT Argus: trova le aziende giuste per te" description="Scrivi chi cerchi a parole tue: Argus legge il mercato e ti dà una lista ordinata per affinità, con il motivo e la fonte di ogni azienda." tone="chiaro">
+<Base title="Argus: trova le aziende giuste per te | SIFT" description="Scrivi chi cerchi a parole tue: Argus legge il mercato e ti dà una lista ordinata per affinità, con il motivo e la fonte di ogni azienda." tone="chiaro">
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(prodotto)} />
   <section class="tone tone-chiaro tone-argus hero" data-scene="argusHero" data-tone="chiaro">
     <div class="wrap">
       <img class="logo-p" src="/argus-logo.webp" width="68" height="68" alt="" />
