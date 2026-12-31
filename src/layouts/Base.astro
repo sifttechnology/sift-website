@@ -5,7 +5,8 @@ import monaUrl from '@fontsource-variable/mona-sans/files/mona-sans-latin-wdth-n
 import Chat from '../components/Chat.astro';
 import Logo from '../components/Logo.astro';
 import lingua from '../scripts/lingua.js?raw';
-const { title, description, tone = 'abete', footer = true, preload = [], sceltaLingua = true } = Astro.props;
+import { pagina } from '../data/schede.mjs';
+const { title, description, tone = 'abete', footer = true, preload = [], sceltaLingua = true, scheda, immagine } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const path = `/${Astro.url.pathname.slice(base.length)}`;
 const anteprima = !!process.env.SITO_BASE;
@@ -26,7 +27,8 @@ const url = new URL(Astro.url.pathname, Astro.site);
     <meta name="description" content={description} />
     <link rel="canonical" href={url} />
     {sceltaLingua && <><link rel="alternate" hreflang="it" href={versione(false)} /><link rel="alternate" hreflang="en" href={versione(true)} /><link rel="alternate" hreflang="x-default" href={versione(false)} /></>}
-    {anteprima && <meta name="robots" content="noindex" />}
+    <meta name="robots" content={anteprima ? 'noindex' : 'max-image-preview:large'} />
+    {scheda && <script is:inline type="application/ld+json" set:html={JSON.stringify(pagina({ title, description, url: url.href, home: new URL(`${radice}${inglese ? 'en/' : ''}`, Astro.site).href, inglese, ...scheda }))} />}
     <meta name="theme-color" content="#085141" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content={inglese ? 'en_GB' : 'it_IT'} />
@@ -34,7 +36,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={url} />
-    <meta property="og:image" content={new URL(`${radice}og.png`, Astro.site)} />
+    <meta property="og:image" content={new URL(immagine ? `${radice}og-${immagine}${inglese ? '-en' : ''}.png` : `${radice}og.png`, Astro.site)} />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.ico?v=2" sizes="48x48" />
     <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" sizes="any" />

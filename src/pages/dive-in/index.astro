@@ -1,9 +1,11 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { demo } from '../../data/schede.mjs';
 import DiveIn from '../../demo/DiveIn.jsx';
 import geist from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
+const descrizione = 'Prova Argus e Lynx nel browser con dati inventati: scrivi una ricerca, apri un dossier, controlla le fonti. Senza registrazione.';
 ---
-<Base title="Dive in: prova Argus e Lynx | SIFT" description="Prova Argus e Lynx nel browser con dati inventati: scrivi una ricerca, apri un dossier, controlla le fonti. Senza registrazione." preload={[geist]}>
+<Base title="Dive in: prova Argus e Lynx | SIFT" description={descrizione} scheda={{ extra: [demo(descrizione)] }} preload={[geist]}>
   <section class="tone dive" data-scene="divein" data-tone="abete">
     <div class="wrap">
       <div class="top"><h1>Dive in</h1><p class="lead">Prova Argus e Lynx qui, senza registrarti. Aziende, numeri e fonti sono inventati.</p></div>

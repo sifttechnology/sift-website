@@ -3,6 +3,7 @@ import preact from '@astrojs/preact';
 import sitemap from '@astrojs/sitemap';
 import { cp, mkdir, readdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 
 // SITO_BASE: anteprima su un indirizzo con sottocartella. SITO_LINGUA=en: versione inglese, sotto /en/ (vedi scripts/costruisci.mjs)
 const ANTEPRIMA = process.env.SITO_BASE;
@@ -46,6 +47,14 @@ const dominio = {
   },
 };
 
+// Mappa del sito: ogni pagina dichiara la data dell'ultima modifica vera e la sua gemella nell'altra lingua
+const voce = (item) => {
+  const nome = new URL(item.url).pathname.slice(1).replace(/^en\//, '');
+  let lastmod; try { lastmod = execFileSync('git', ['log', '-1', '--format=%cI', '--', `src/pages/${nome}index.astro`]).toString().trim(); } catch {}
+  const links = [['it', ''], ['en', 'en/'], ['x-default', '']].map(([lang, p]) => ({ lang, url: `${SITO}/${p}${nome}` }));
+  return { ...item, ...(lastmod && { lastmod }), links };
+};
+
 export default defineConfig({
   site: process.env.SITO_URL || SITO,
   base,
@@ -55,7 +64,7 @@ export default defineConfig({
   trailingSlash: 'always',
   // jsPDF porta con sé pezzi che servono solo a fotografare pagine: qui si scrive testo, restano fuori
   vite: { resolve: { alias: Object.fromEntries(["html2canvas", "canvg", "dompurify"].map((k) => [k, new URL("scripts/vuoto.mjs", import.meta.url).pathname])) } },
-  integrations: [preact(), sitemap({ filter: (p) => !/privacy|cookie|404/.test(p) }), sottocartella, dominio],
+  integrations: [preact(), sitemap({ filter: (p) => !/privacy|cookie|404/.test(p), serialize: voce }), sottocartella, dominio],
   build: { inlineStylesheets: 'auto' },
   prefetch: { prefetchAll: true, defaultStrategy: 'viewport' },
   devToolbar: { enabled: false },

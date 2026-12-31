@@ -7,7 +7,7 @@ execFileSync('node', ['scripts/inglese.mjs'], { stdio: 'inherit' });
 astro({ SITO_LINGUA: '' });
 astro({ SITO_LINGUA: 'en' });
 const en = readFileSync('dist-en/sitemap-0.xml', 'utf8').match(/<url>[\s\S]*<\/url>/)[0];
-for (const f of ['sitemap-0.xml', 'sitemap-index.xml', '404.html', 'og.png']) rmSync(`dist-en/${f}`, { force: true });
+for (const f of ['sitemap-0.xml', 'sitemap-index.xml', '404.html', 'og.png', 'og-argus.png', 'og-argus-en.png', 'og-lynx.png', 'og-lynx-en.png']) rmSync(`dist-en/${f}`, { force: true });
 cpSync('dist-en', `${out}/en`, { recursive: true });
 writeFileSync(`${out}/sitemap-0.xml`, readFileSync(`${out}/sitemap-0.xml`, 'utf8').replace('</urlset>', `${en}</urlset>`));
 cpSync(`${out}/sitemap-index.xml`, `${out}/sitemap.xml`);

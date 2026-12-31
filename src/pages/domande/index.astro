@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { domande } from '../../data/schede.mjs';
 // Argus e Lynx sono software: ogni passo lo fa chi li usa, da solo.
 const passi = [
   ['Scegli tu da dove partire', 'Argus se le aziende sono da trovare, Lynx se sai già quale vuoi conoscere.'],
@@ -20,9 +21,18 @@ const gruppi = [
     ['Trovo nomi ed email delle persone?', 'No. Argus e Lynx lavorano sulle aziende, non sulle persone.'],
     ['I miei dati restano miei?', 'Sì, i dati che porti restano tuoi. Come li trattiamo è scritto nell’<a href="/privacy/">informativa privacy</a>.'],
   ]],
+  ['Trovare le aziende giuste', [
+    ['Come trovo nuovi clienti B2B senza partire da un elenco?', 'Parti dai clienti con cui lavori meglio e scrivi che cosa hanno in comune: che cosa fanno, dove sono, quanto sono grandi. Argus cerca aziende che ci somigliano e accanto a ognuna scrive il motivo.'],
+    ['Come trovo un fornitore alternativo, anche all’estero?', 'Descrivi la lavorazione, non il settore: «viti in acciaio inox stampate a freddo» dice molto più di «metalmeccanica». Aggiungi la zona e le certificazioni che ti servono: Argus ti segnala le aziende più affini.'],
+    ['Come scopro concorrenti che non conosco?', 'Spiega che cosa fa la tua azienda e inserisci le informazioni che la riguardano. Argus le confronta con quelle di altre aziende e ti mostra quelle che risultano tue concorrenti.'],
+  ]],
+  ['Prima di decidere', [
+    ['Come capisco quando è il momento di contattare un’azienda?', 'Guarda che cosa sta cambiando: una nuova sede, più assunzioni nello stesso reparto, un nuovo mercato estero. Sono tutti dati che ti danno una ragione concreta per farti avanti.'],
+    ['Che cosa controllo prima di firmare con un nuovo fornitore?', 'Più anni di bilancio e non uno solo, con chi lavora, che cosa è cambiato di recente. Lynx raccoglie quello che trova in un dossier, con le fonti. Non sostituisce un parere legale o una verifica del credito.'],
+  ]],
 ];
 ---
-<Base title="Domande frequenti | SIFT" description="Come si usano Argus e Lynx, da dove arrivano i dati e che cosa trovi in un dossier." tone="chiaro">
+<Base title="Domande frequenti | SIFT" scheda={{ tipo: 'FAQPage', principale: domande(gruppi) }} description="Come trovare nuovi clienti, fornitori e concorrenti, che cosa controllare prima di firmare e come funzionano Argus e Lynx: le risposte di SIFT." tone="chiaro">
   <section class="tone tone-chiaro dm" data-scene="nudo" data-tone="chiaro">
     <div class="wrap">
       <h1>Argus e Lynx li usi tu</h1>
