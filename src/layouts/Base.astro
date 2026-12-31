@@ -6,7 +6,7 @@ import Chat from '../components/Chat.astro';
 import Logo from '../components/Logo.astro';
 import lingua from '../scripts/lingua.js?raw';
 import { pagina } from '../data/schede.mjs';
-const { title, description, tone = 'abete', footer = true, preload = [], sceltaLingua = true, scheda, immagine } = Astro.props;
+const { title, description, tone = 'abete', footer = true, preload = [], sceltaLingua = true, scheda, immagine, titoloLink = title } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const path = `/${Astro.url.pathname.slice(base.length)}`;
 const anteprima = !!process.env.SITO_BASE;
@@ -33,7 +33,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:type" content="website" />
     <meta property="og:locale" content={inglese ? 'en_GB' : 'it_IT'} />
     <meta property="og:site_name" content="SIFT" />
-    <meta property="og:title" content={title} />
+    <meta property="og:title" content={titoloLink} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={url} />
     <meta property="og:image" content={new URL(immagine ? `${radice}og-${immagine}${inglese ? '-en' : ''}.png` : `${radice}og.png`, Astro.site)} />
